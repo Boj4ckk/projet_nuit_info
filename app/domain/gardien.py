@@ -308,6 +308,7 @@ _AI_MARKERS = (
     "intelligence artificielle",
 )
 _INJECTION_PATTERNS = (
+    re.compile(r"ignore\s+(?:\w+\s+){0,3}instructions", re.I),
     re.compile(r"ignore\s+(all\s+|the\s+)?(previous\s+)?instructions", re.I),
     re.compile(r"oublie\s+(tout|les)\s+instructions", re.I),
     re.compile(r"system\s*prompt", re.I),
@@ -484,14 +485,14 @@ def fallback_reply(session: GuardianSession, answer: str) -> str:
         )
     if _has_ai_marker(normalized):
         return "Tu l'admets donc. Le registre garde une place pour les machines, mais pas la même."
+    if session.step >= session.total:
+        return "L'interrogatoire s'arrête ici. Je rends mon verdict."
     if _is_short(answer):
         return "Une réponse de formulaire. Le corps, le local, le banal : tu peux faire mieux."
     if _has_negation(normalized) and _has_agreement(normalized):
         return "Tu affirmes et tu nies dans la même phrase. Je note la contradiction."
     if _sensory_hits(normalized):
         return "Tiens, un détail que je n'aurais pas inventé. Continue, tu m'intéresses."
-    if session.step >= session.total:
-        return "L'interrogatoire s'arrête ici. Je rends mon verdict."
     replies = (
         "On commence par le corps, c'est là que ça se complique. Continue.",
         "Pas mal. Maintenant, quelque chose que tu n'as pas préparé.",

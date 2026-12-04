@@ -171,6 +171,15 @@ def test_fallback_reply_has_character_and_never_empty() -> None:
     assert "<" not in reply
 
 
+def test_final_fallback_announces_the_verdict() -> None:
+    session = _answer_all(
+        _session(), ["je sens le café froid et le bois"] * GUARDIAN_TURNS
+    )
+    reply = fallback_reply(session, "je sens le café froid et le bois")
+    assert "verdict" in reply
+    assert "Tiens" not in reply
+
+
 def test_payload_round_trip() -> None:
     session = _answer_all(_session(9), ["une réponse avec du café et du bois"] * GUARDIAN_TURNS)
     restored = from_payload(to_payload(session))
