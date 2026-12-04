@@ -1,33 +1,7 @@
 import { el, breadcrumb, accentStyle, pager } from './dom.js';
 import { hrefFor } from '../router.js';
 import { periodById, neighbours } from '../store.js';
-import { plural } from '../format.js';
-
-/** @param {number} n */
-export const votesLabel = (n) => `${n} ${plural(n, 'visiteur')} ${plural(n, 'admire', 'admirent')} cette réussite`;
-
-const VOTED_TEXT = 'Votre admiration est consignée';
-
-/**
- * @param {{slug: string, votes: number}} inv
- * @param {{alreadyVoted: boolean, onVote: (slug: string) => Promise<{votes: number}>}} voting
- */
-function voteBlock(inv, { alreadyVoted, onVote }) {
-  const count = el('p', { class: 'vote-count', 'aria-live': 'polite' }, votesLabel(inv.votes));
-  const button = el('button', { class: 'button', type: 'button', disabled: alreadyVoted }, alreadyVoted ? VOTED_TEXT : "J'admire cette réussite");
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    try {
-      const res = await onVote(inv.slug);
-      count.textContent = votesLabel(res.votes);
-      button.textContent = VOTED_TEXT;
-    } catch (e) {
-      count.textContent = `Vote non enregistré : ${e.message}`;
-      button.disabled = false;
-    }
-  });
-  return el('div', { class: 'vote' }, [button, count]);
-}
+import { voteBlock } from './vote.js';
 
 /**
  * @param {{slug: string, name: string, year: number, period: string, inventors: string, roomSlug: string, story: string, impact: string, votes: number}} inv
