@@ -19,6 +19,9 @@ from app.adapters.http import html_fallback
 from app.adapters.http.api import build_api_router
 from app.adapters.http.errors import ApiError
 from app.adapters.http.negotiate import VARY_VALUE, client_kind, is_terminal_client
+from app.adapters.http.terminal import build_terminal_router
+from app.adapters.http.terminal import render_root as render_terminal_root
+from app.adapters.llm.gardien_llm import GuardianLLM
 from app.adapters.museum_loader import load_museum
 from app.adapters.obs.logger import (
     Observability,
@@ -26,8 +29,8 @@ from app.adapters.obs.logger import (
     get_request_id,
     set_request_id,
 )
-from app.adapters.render.text import box, wrap
-from app.adapters.services import MuseumService, Services
+from app.adapters.render.text import wrap
+from app.adapters.services import GuardianService, MuseumService, Services
 from app.config import Settings
 from app.domain.museum import MuseumDataError
 
@@ -51,12 +54,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         raise
     db.purge_errors()
     museum_service = MuseumService(museum, db)
+    guardian_service = GuardianService(db=db, obs=obs, llm=GuardianLLM(resolved, obs))
     services = Services(
         settings=resolved,
         obs=obs,
         db=db,
         museum=museum,
         museum_service=museum_service,
+        guardian_service=guardian_service,
     )
     app = FastAPI(
         title=museum.title,
@@ -73,7 +78,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     _install_middleware(app, services)
     _install_handlers(app, services)
-    app.include_router(build_api_router(museum_service))
+    app.include_router(build_api_router(museum_service, guardian_service))
+    app.include_router(build_terminal_router(services))
     _install_root(app, services)
     _install_static(app, services)
     return app
@@ -233,7 +239,7 @@ def _install_root(app: FastAPI, services: Services) -> None:
     def root(request: Request) -> Response:
         if is_terminal_client(request):
             return PlainTextResponse(
-                _terminal_root(services),
+                render_terminal_root(services, _request_id(request)),
                 headers=_response_headers(request),
             )
         index = services.settings.web_dir / "index.html"
@@ -243,16 +249,6 @@ def _install_root(app: FastAPI, services: Services) -> None:
             html_fallback.render_landing(services.museum, _request_id(request)),
             headers=_response_headers(request),
         )
-
-
-def _terminal_root(services: Services) -> str:
-    lines = box(services.museum.title, width=80)
-    lines.append("")
-    lines.extend(services.museum.pitch)
-    lines.append("")
-    lines.append("Commandes : /salles  /registre  /verification")
-    lines.append(f"request-id : {get_request_id()}")
-    return "\n".join(lines)
 
 
 def _install_static(app: FastAPI, services: Services) -> None:
