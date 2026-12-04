@@ -6,7 +6,22 @@ globalThis.localStorage = {
   getItem: (k) => mem.get(k) ?? null,
   setItem: (k, v) => mem.set(k, String(v)),
 };
-const { hasVoted, markVoted, neighbours, visitorAlias, periodById } = await import('../js/store.js');
+let reduced = false;
+globalThis.matchMedia = () => ({ matches: reduced });
+globalThis.document = { createElement: () => ({ getContext: () => ({}) }) };
+const { hasVoted, markVoted, neighbours, visitorAlias, periodById, sceneEnabled, setSceneEnabled } = await import('../js/store.js');
+
+test('3D is the default with WebGL, reduced motion falls back to DOM, choice wins', () => {
+  reduced = false;
+  assert.equal(sceneEnabled(), true);
+  reduced = true;
+  assert.equal(sceneEnabled(), false);
+  setSceneEnabled(true);
+  assert.equal(sceneEnabled(), true);
+  setSceneEnabled(false);
+  reduced = false;
+  assert.equal(sceneEnabled(), false);
+});
 
 beforeEach(() => mem.clear());
 
