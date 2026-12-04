@@ -35,5 +35,16 @@ export function breadcrumb(items) {
  */
 export const accentStyle = (accent) => `--accent:${accent}`;
 
+/**
+ * Previous/next links; a missing side keeps its slot so the other stays aligned.
+ * @param {string} label accessible name of the navigation
+ * @param {{href: string, label: string}} [prev]
+ * @param {{href: string, label: string}} [next]
+ */
+export const pager = (label, prev, next) => el('nav', { class: 'pager', 'aria-label': label }, [
+  prev ? el('a', { href: prev.href, rel: 'prev' }, [el('span', {}, 'Précédent'), prev.label]) : el('span'),
+  next ? el('a', { href: next.href, rel: 'next' }, [el('span', {}, 'Suivant'), next.label]) : el('span'),
+]);
+
 /** @param {string} glyph decorative, the room name carries the meaning */
 export const glyphMark = (glyph) => el('span', { class: 'glyph', 'aria-hidden': 'true' }, glyph);
