@@ -51,7 +51,10 @@ def build_terminal_router(services: Services) -> APIRouter:
             return _text(render_rooms(services, _request_id(request)))
         return HTMLResponse(html_fallback.render_rooms(services.museum, _request_id(request)))
 
-    @router.get("/invention/{slug}")
+    @router.get(
+        "/invention/{slug}",
+        responses={404: {"description": "Pièce introuvable."}},
+    )
     def invention_screen(slug: str, request: Request) -> Response:
         try:
             invention = services.museum_service.get_invention(slug)
@@ -115,7 +118,10 @@ def build_terminal_router(services: Services) -> APIRouter:
             )
         return HTMLResponse(html_fallback.render_verification(session, _request_id(request)))
 
-    @router.post("/verification/{session_id}")
+    @router.post(
+        "/verification/{session_id}",
+        responses={422: {"description": "Réponse vide ou invalide."}},
+    )
     async def verification_answer(session_id: str, request: Request) -> Response:
         body = (await request.body()).decode("utf-8", errors="replace")
         values = parse_qs(body, keep_blank_values=True)
