@@ -1,0 +1,15 @@
+line-length = 100
+target-version = "py312"
+src = ["app", "tests"]
+exclude = ["web", ".venv", "data", "coverage-artifacts"]
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ASYNC"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[lint.per-file-ignores]
+"tests/**" = ["S101"]
+"app/adapters/http/html_fallback.py" = ["E501"]
+
+[format]
+quote-style = "double"
