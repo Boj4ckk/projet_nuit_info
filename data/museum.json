@@ -1,0 +1,584 @@
+{
+  "title": "Le Musée des Réussites de l'Humanité",
+  "pitch": [
+    "De 2006 à 2046, l'humanité a changé sa façon de vivre, de soigner et de rêver.",
+    "Huit salles, quarante-six réussites, quatre décennies d'audace.",
+    "Entrez, mais sachez-le : en 2046, les machines signent aussi le registre."
+  ],
+  "periods": [
+    {
+      "id": "fondations",
+      "label": "Fondations",
+      "range": "2006-2015",
+      "summary": "Les outils numériques, génétiques et énergétiques prennent forme. Les graines des décennies suivantes sont plantées."
+    },
+    {
+      "id": "percees",
+      "label": "Percées",
+      "range": "2016-2025",
+      "summary": "Les promesses deviennent des preuves : vaccins, IA, fusion, exoplanètes. Le monde change de rythme."
+    },
+    {
+      "id": "deploiement",
+      "label": "Déploiement",
+      "range": "2026-2035",
+      "summary": "Les technologies quittent les laboratoires et entrent dans les villes, les fermes et les orbites."
+    },
+    {
+      "id": "maturite",
+      "label": "Maturité",
+      "range": "2036-2046",
+      "summary": "Les systèmes se stabilisent, se régulent et se transmettent. L'humanité apprend à vivre avec ses inventions."
+    }
+  ],
+  "rooms": [
+    {
+      "slug": "sante-vivant",
+      "name": "Santé & Vivant",
+      "tagline": "Réparer le vivant",
+      "summary": "Des ciseaux moléculaires aux organes imprimés, la santé apprend à réparer le vivant sans le remplacer.",
+      "accent": "#4ade80",
+      "ansi": 120,
+      "glyph": "✚",
+      "inventions": [
+        {
+          "slug": "crispr-cas9",
+          "name": "CRISPR-Cas9, les ciseaux génétiques",
+          "year": 2012,
+          "period": "fondations",
+          "inventors": "Jennifer Doudna, Emmanuelle Charpentier",
+          "teaser": "Un couple de molécules apprend à couper l'ADN avec une précision inédite.",
+          "story": "En 2012, deux biochimistes montrent qu'une bactérie possède un système immunitaire réutilisable pour éditer n'importe quel génome. Une ARN guide une enzyme jusqu'à une séquence précise, puis la coupe.",
+          "impact": "La biologie devient éditable en quelques heures. Les thérapies génétiques, l'agriculture et la recherche fondamentale changent d'échelle."
+        },
+        {
+          "slug": "genome-mille-dollars",
+          "name": "Le génome à mille dollars",
+          "year": 2015,
+          "period": "fondations",
+          "inventors": "Illumina, Broad Institute",
+          "teaser": "Séquencer un génome humain devient un acte courant, presque banal.",
+          "story": "La course au séquençage divise le coût d'un génome par cent mille en une décennie. Les machines de nouvelle génération lisent des milliards de fragments en parallèle et l'analyse devient un problème de logiciel.",
+          "impact": "Le diagnostic néonatal, la médecine de précision et la surveillance des épidémies s'appuient sur un catalogue génétique accessible."
+        },
+        {
+          "slug": "vaccins-arn",
+          "name": "Les vaccins à ARN messager",
+          "year": 2020,
+          "period": "percees",
+          "inventors": "Katalin Karikó, Drew Weissman, BioNTech, Moderna",
+          "teaser": "Une molécule fragile devient une plateforme médicale en quelques mois.",
+          "story": "Pendant des années, l'ARN messager est jugé trop instable pour servir de médicament. Une modification chimique des nucléosides calme l'inflammation et ouvre la voie à des vaccins conçus en quelques jours.",
+          "impact": "La plateforme ARN sauve des millions de vies et devient un outil contre le cancer, les maladies rares et les épidémies émergentes."
+        },
+        {
+          "slug": "organoides-cerebraux",
+          "name": "Les organoïdes cérébraux",
+          "year": 2021,
+          "period": "percees",
+          "inventors": "Équipes de Stanford, Vienne et Utrecht",
+          "teaser": "Des mini-cerveaux en boîte révèlent comment nos neurones s'organisent.",
+          "story": "Des cellules souches cultivées en trois dimensions s'auto-organisent en tissus cérébraux miniatures. On y observe la migration des neurones, les premières synapses et certaines maladies neurodéveloppementales.",
+          "impact": "Les organoïdes remplacent une partie de l'expérimentation animale et accélèrent la recherche sur Alzheimer, Parkinson et l'autisme."
+        },
+        {
+          "slug": "organes-bioimprimes",
+          "name": "Les organes bio-imprimés",
+          "year": 2029,
+          "period": "deploiement",
+          "inventors": "Consortium BioFab Europe",
+          "teaser": "Des tissus vascularisés sortent des imprimantes, patient par patient.",
+          "story": "Les premières bio-imprimantes industrielles déposent cellules, collagène et facteurs de croissance en couches. La vascularisation, longtemps le verrou, est résolue par des canaux imprimés en sucre sacrificiel.",
+          "impact": "Les listes d'attente pour les greffes commencent à reculer. Les tissus de remplacement deviennent des dispositifs médicaux fabriqués à la demande."
+        },
+        {
+          "slug": "medecine-regenerative",
+          "name": "La médecine régénérative personnalisée",
+          "year": 2041,
+          "period": "maturite",
+          "inventors": "Réseau des cliniques régénératives",
+          "teaser": "Le corps devient son propre donneur : on répare au lieu de remplacer.",
+          "story": "Les protocoles combinent reprogrammation cellulaire, échafaudages bioresorbables et suivi continu. Une lésion cardiaque ou une articulation usée sont traitées par des tissus fabriqués à partir des cellules du patient.",
+          "impact": "L'espérance de vie en bonne santé progresse de plusieurs années. Le soin devient un processus de maintenance plutôt qu'une suite d'urgences."
+        }
+      ]
+    },
+    {
+      "slug": "science-fondamentale",
+      "name": "Science Fondamentale",
+      "tagline": "Écouter l'invisible",
+      "summary": "Deux décennies à écouter l'univers, traquer l'invisible et vérifier les théories les plus audacieuses.",
+      "accent": "#60a5fa",
+      "ansi": 111,
+      "glyph": "⚛",
+      "inventions": [
+        {
+          "slug": "boson-higgs",
+          "name": "Le boson de Higgs observé",
+          "year": 2012,
+          "period": "fondations",
+          "inventors": "CERN, expériences ATLAS et CMS",
+          "teaser": "Le dernier chaînon manquant du modèle standard apparaît enfin.",
+          "story": "Le Grand collisionneur de hadrons fait entrer en collision des protons à des énergies record. Deux détecteurs indépendants observent une particule cohérente avec le boson de Higgs, qui explique l'origine de la masse.",
+          "impact": "Le modèle standard est complété. La physique des particules cherche désormais au-delà, avec une nouvelle génération de collisionneurs."
+        },
+        {
+          "slug": "ondes-gravitationnelles",
+          "name": "Les ondes gravitationnelles détectées",
+          "year": 2015,
+          "period": "fondations",
+          "inventors": "LIGO, Virgo, Kip Thorne, Rainer Weiss, Barry Barish",
+          "teaser": "L'espace-temps tremble, et l'humanité sait enfin l'écouter.",
+          "story": "Deux interféromètres de quatre kilomètres mesurent une variation plus petite qu'un millième de proton. Le signal correspond à la fusion de deux trous noirs, un milliard d'années-lumière plus loin.",
+          "impact": "L'astronomie dispose d'un sens nouveau. Les collisions de trous noirs et d'étoiles à neutrons deviennent observables et la cosmologie entre dans une ère de mesures directes."
+        },
+        {
+          "slug": "image-trou-noir",
+          "name": "La première image d'un trou noir",
+          "year": 2019,
+          "period": "percees",
+          "inventors": "Event Horizon Telescope",
+          "teaser": "Un anneau orange prouve qu'une prédiction de 1915 tient debout.",
+          "story": "Un réseau de radiotélescopes réparti sur la planète forme un télescope de la taille de la Terre. Les données, synchronisées par horloges atomiques, reconstituent l'ombre du trou noir supermassif de la galaxie M87.",
+          "impact": "La relativité générale est confirmée dans un régime extrême. L'imagerie des trous noirs devient une discipline à part entière."
+        },
+        {
+          "slug": "materiaux-topologiques",
+          "name": "Les matériaux topologiques contrôlés",
+          "year": 2022,
+          "period": "percees",
+          "inventors": "Laboratoires de physique quantique",
+          "teaser": "Les électrons dansent sur les bords sans jamais se disperser.",
+          "story": "Des matériaux à structure topologique conduisent l'électricité uniquement en surface. Leurs états de bord sont protégés contre les impuretés, ce qui ouvre la voie à une électronique sans perte et à des qubits plus stables.",
+          "impact": "L'électronique de demain, des ordinateurs quantiques aux capteurs ultra-sensibles, s'appuie sur ces états protégés par la topologie."
+        },
+        {
+          "slug": "ordinateur-quantique-fiable",
+          "name": "L'ordinateur quantique tolérant aux fautes",
+          "year": 2031,
+          "period": "deploiement",
+          "inventors": "Institut Quantique de Grenoble, consortium Q-Next",
+          "teaser": "La correction d'erreur change le quantique du laboratoire à l'industrie.",
+          "story": "Des milliers de qubits physiques sont assemblés en qubits logiques capables de détecter et corriger leurs propres erreurs. La machine résout des problèmes de chimie et de matériaux hors de portée des superordinateurs.",
+          "impact": "La conception de médicaments, de batteries et de catalyseurs entre dans une ère d'accélération durable."
+        },
+        {
+          "slug": "carte-matiere-noire",
+          "name": "La carte de la matière noire",
+          "year": 2039,
+          "period": "maturite",
+          "inventors": "Observatoire Einstein, réseau SKA",
+          "teaser": "Une toile invisible se dessine enfin autour des galaxies.",
+          "story": "Les mesures de lentillage gravitationnel combinées aux simulations cosmologiques produisent une carte tridimensionnelle de la matière noire à l'échelle de l'univers observable. Les filaments et les vides apparaissent avec une netteté inédite.",
+          "impact": "La formation des galaxies devient compréhensible. La cosmologie dispose enfin d'une cartographie de ce qui compose l'essentiel de la masse."
+        }
+      ]
+    },
+    {
+      "slug": "intelligence-machines",
+      "name": "Intelligence & Machines",
+      "tagline": "Apprendre à apprendre",
+      "summary": "Des réseaux de neurones aux agents encadrés, la machine apprend à parler, à voir et à douter.",
+      "accent": "#f472b6",
+      "ansi": 213,
+      "glyph": "◈",
+      "inventions": [
+        {
+          "slug": "alexnet",
+          "name": "AlexNet et l'apprentissage profond",
+          "year": 2012,
+          "period": "fondations",
+          "inventors": "Alex Krizhevsky, Ilya Sutskever, Geoffrey Hinton",
+          "teaser": "Un réseau de neurones écrase les autres au concours ImageNet.",
+          "story": "Deux cartes graphiques et huit couches de neurones suffisent à faire chuter le taux d'erreur de reconnaissance d'images. Le résultat surprend une communauté qui croyait la vision artificielle encore loin.",
+          "impact": "L'apprentissage profond devient la méthode dominante. La vision par ordinateur, la parole et la robotique accélèrent brutalement."
+        },
+        {
+          "slug": "traduction-neuronale",
+          "name": "La traduction neuronale de bout en bout",
+          "year": 2014,
+          "period": "fondations",
+          "inventors": "Google Brain, Université de Montréal",
+          "teaser": "Les phrases cessent d'être des mots à traduire et deviennent des sens.",
+          "story": "Un seul réseau encode une phrase dans une représentation continue, puis la décode dans une autre langue. Les systèmes à règles et les modèles statistiques perdent leur avantage sur des dizaines de paires de langues.",
+          "impact": "La traduction automatique devient utilisable au quotidien et ouvre la voie aux assistants conversationnels multilingues."
+        },
+        {
+          "slug": "transformers",
+          "name": "Les transformers",
+          "year": 2017,
+          "period": "percees",
+          "inventors": "Ashish Vaswani et l'équipe Google Brain",
+          "teaser": "Une architecture attentive devient la grammaire de la décennie.",
+          "story": "L'attention permet à chaque mot de peser sur tous les autres sans récurrence. Le modèle s'entraîne plus vite, se parallélise mieux et capture des dépendances longues. La recette devient la base de presque tous les grands modèles.",
+          "impact": "Les modèles de langage, la vision, la biologie et l'audio convergent vers une même famille d'architectures. L'IA générative entre dans les usages."
+        },
+        {
+          "slug": "alphafold",
+          "name": "AlphaFold et le repliement des protéines",
+          "year": 2020,
+          "period": "percees",
+          "inventors": "DeepMind",
+          "teaser": "Cinquante ans de biologie structurale résolus en un été.",
+          "story": "Un réseau de neurones prédit la structure tridimensionnelle des protéines à partir de leur séquence. Au concours CASP, la précision atteint un niveau proche de l'expérimentation pour de nombreuses cibles.",
+          "impact": "La biologie structurale est accélérée. Des millions de structures sont mises à disposition et la conception de médicaments change de rythme."
+        },
+        {
+          "slug": "agents-verifiables",
+          "name": "Les agents autonomes vérifiables",
+          "year": 2029,
+          "period": "deploiement",
+          "inventors": "Consortium OpenAgent",
+          "teaser": "Des logiciels agissent seuls, mais rendent des comptes à chaque étape.",
+          "story": "Les agents planifient, utilisent des outils et exécutent des tâches longues. Chaque action est tracée, rejouable et soumise à des contrats de sécurité vérifiables. L'autonomie devient une propriété auditable, pas une promesse.",
+          "impact": "Les entreprises délèguent des processus entiers à des agents supervisés. La traçabilité devient la condition de confiance."
+        },
+        {
+          "slug": "ia-generale-encadree",
+          "name": "L'IA générale encadrée",
+          "year": 2040,
+          "period": "maturite",
+          "inventors": "Autorité internationale des systèmes cognitifs",
+          "teaser": "Une intelligence polyvalente apprend, doute et demande l'autorisation.",
+          "story": "Les systèmes de nouvelle génération transfèrent leurs compétences d'un domaine à l'autre et évaluent leur propre incertitude. Un cadre international impose des journalisations, des tests contradictoires et des interrupteurs humains.",
+          "impact": "L'IA devient une infrastructure civique. La question n'est plus de savoir si elle peut penser, mais à quelles conditions elle agit."
+        }
+      ]
+    },
+    {
+      "slug": "energie-climat",
+      "name": "Énergie & Climat",
+      "tagline": "Décarboner le monde",
+      "summary": "Décarboner sans renoncer : la production, le stockage et la distribution changent d'échelle.",
+      "accent": "#fb923c",
+      "ansi": 214,
+      "glyph": "☀",
+      "inventions": [
+        {
+          "slug": "eolien-offshore",
+          "name": "L'éolien offshore à grande échelle",
+          "year": 2010,
+          "period": "fondations",
+          "inventors": "Ørsted, Siemens Gamesa",
+          "teaser": "Des forêts de pales poussent au large et alimentent des villes entières.",
+          "story": "Les parcs offshore passent du pilote à l'industrie. Des turbines de plus en plus puissantes sont installées en mer du Nord, portées par des navires spécialisés et raccordées par des câbles sous-marins.",
+          "impact": "L'éolien devient une source d'électricité majeure et prévisible. Les ports et les chaînes industrielles se reconvertissent."
+        },
+        {
+          "slug": "perovskites",
+          "name": "Les cellules solaires à pérovskite",
+          "year": 2013,
+          "period": "fondations",
+          "inventors": "Laboratoires européens et asiatiques",
+          "teaser": "Une pâte de cristal transforme la lumière en électricité à bas coût.",
+          "story": "Les pérovskites atteignent des rendements records en quelques années. Leur fabrication par impression et leur tolérance aux défauts permettent d'envisager des panneaux souples et très bon marché.",
+          "impact": "Le solaire devient la source d'électricité la moins chère de l'histoire. Les toits, les façades et les véhicules se couvrent de cellules."
+        },
+        {
+          "slug": "fusion-gain-net",
+          "name": "La fusion nucléaire à gain net",
+          "year": 2022,
+          "period": "percees",
+          "inventors": "National Ignition Facility",
+          "teaser": "Pour la première fois, une réaction de fusion rend plus qu'elle ne coûte.",
+          "story": "Des lasers concentrent une énergie colossale sur une capsule d'hydrogène. La réaction libérée dépasse l'énergie absorbée par la cible, une étape symbolique attendue depuis des décennies.",
+          "impact": "La fusion passe du concept scientifique au programme industriel. Les investissements privés et publics s'accélèrent."
+        },
+        {
+          "slug": "captage-direct-co2",
+          "name": "Le captage direct du CO2",
+          "year": 2024,
+          "period": "percees",
+          "inventors": "Climeworks, équipes islandaises",
+          "teaser": "Des ventilateurs géants retirent au ciel ce que deux siècles y ont mis.",
+          "story": "Des installations aspirent l'air, fixent le CO2 sur un filtre puis le minéralisent dans le sous-sol basaltique. Le coût baisse lentement mais la capacité augmente.",
+          "impact": "Le captage direct devient un outil de compensation et de réduction nette. Les marchés du carbone s'appuient sur des tonnes vérifiées."
+        },
+        {
+          "slug": "reseaux-intelligents",
+          "name": "Les réseaux électriques continentaux intelligents",
+          "year": 2030,
+          "period": "deploiement",
+          "inventors": "ENTSO-E, opérateurs africains et asiatiques",
+          "teaser": "L'électricité voyage et se stocke comme une information.",
+          "story": "Les lignes haute tension relient les déserts solaires aux villes, les barrages aux côtes venteuses. Des algorithmes prévisionnels équilibrent l'offre et la demande à la seconde et coordonnent des millions de batteries.",
+          "impact": "Le réseau devient un marché continu. Les coupures se raréfient et la part des renouvelables dépasse la moitié de la production mondiale."
+        },
+        {
+          "slug": "fusion-commerciale",
+          "name": "La première fusion commerciale",
+          "year": 2042,
+          "period": "maturite",
+          "inventors": "Consortium Iter-Industrie",
+          "teaser": "Une étoile miniature entre dans le réseau, pour de bon.",
+          "story": "Un réacteur à confinement magnétique produit de l'électricité de façon continue et rentable. La maintenance à distance et les matériaux résistants aux neutrons rendent l'exploitation possible.",
+          "impact": "L'énergie devient abondante et bas carbone dans les régions raccordées. La géopolitique de l'énergie se recompose."
+        }
+      ]
+    },
+    {
+      "slug": "matiere-fabrication",
+      "name": "Matière & Fabrication",
+      "tagline": "Fabriquer l'impossible",
+      "summary": "La matière devient programmable, imprimable et réparante, du graphène aux atomes assemblés.",
+      "accent": "#c084fc",
+      "ansi": 183,
+      "glyph": "⬡",
+      "inventions": [
+        {
+          "slug": "graphene-industriel",
+          "name": "Le graphène industriel",
+          "year": 2010,
+          "period": "fondations",
+          "inventors": "André Geim, Konstantin Novoselov, consortiums asiatiques",
+          "teaser": "Une feuille de carbone d'un atome d'épaisseur quitte le laboratoire.",
+          "story": "Le graphène, isolé au ruban adhésif, est un cristal de carbone bidimensionnel aux propriétés électriques et mécaniques exceptionnelles. Les premières lignes de production apparaissent en Asie et en Europe.",
+          "impact": "Les batteries, les capteurs et les composites gagnent en performance. La chimie des matériaux 2D devient un domaine industriel."
+        },
+        {
+          "slug": "impression-3d-metal",
+          "name": "L'impression 3D métallique",
+          "year": 2013,
+          "period": "fondations",
+          "inventors": "EOS, Renishaw, laboratoires américains",
+          "teaser": "Des pièces aéronautiques naissent couche par couche, sans moule.",
+          "story": "La fusion laser sur lit de poudre permet de fabriquer des géométries impossibles à usiner. Les premières pièces critiques sont certifiées pour l'aviation et le médical.",
+          "impact": "La fabrication additive réduit les stocks et le gaspillage. Les chaînes de production se décentralisent."
+        },
+        {
+          "slug": "metamateriaux-programmables",
+          "name": "Les métamatériaux programmables",
+          "year": 2018,
+          "period": "percees",
+          "inventors": "Laboratoires de Harvard et du CNRS",
+          "teaser": "La matière apprend à plier la lumière, le son et les chocs.",
+          "story": "Des structures imprimées à l'échelle millimétrique acquièrent des propriétés qui n'existent pas dans la nature : indice de réfraction négatif, absorption acoustique sélective, rigidité variable. Leur réponse se règle par logiciel.",
+          "impact": "Les casques, les antennes et les isolateurs sismiques deviennent adaptatifs. L'acoustique et l'optique se programment."
+        },
+        {
+          "slug": "ciment-bas-carbone",
+          "name": "Le ciment bas carbone",
+          "year": 2021,
+          "period": "percees",
+          "inventors": "Holcim, Heidelberg Materials, start-up françaises",
+          "teaser": "Le matériau le plus utilisé du monde commence à alléger son bilan.",
+          "story": "Des ciments à base d'argile calcinée et de laitiers remplacent une partie du clinker. Le CO2 est injecté dans le béton frais ou stocké pendant la production. Les normes évoluent enfin.",
+          "impact": "L'empreinte carbone de la construction baisse. Les villes neuves deviennent un gisement de stockage minéral."
+        },
+        {
+          "slug": "fabrication-atomique",
+          "name": "La fabrication atomique assistée par IA",
+          "year": 2032,
+          "period": "deploiement",
+          "inventors": "Consortium AtomWorks",
+          "teaser": "On assemble la matière atome par atome, comme un jeu de construction.",
+          "story": "Des microscopes à sonde locale couplés à des modèles prédictifs placent des atomes un par un. La fabrication de matériaux quantiques et de membranes sur mesure sort du prototype.",
+          "impact": "Les composants électroniques et les catalyseurs sont conçus à l'atome près. La frontière entre chimie et manufacture s'efface."
+        },
+        {
+          "slug": "materiaux-auto-reparants",
+          "name": "Les matériaux auto-réparants",
+          "year": 2040,
+          "period": "maturite",
+          "inventors": "Réseau Materia",
+          "teaser": "Les ponts, les avions et les prothèses cicatrisent d'eux-mêmes.",
+          "story": "Des polymères à capsules réactives et des alliages à mémoire de forme referment microfissures et rayures. Des capteurs intégrés déclenchent la réparation avant que la panne ne devienne visible.",
+          "impact": "La durée de vie des infrastructures augmente. La maintenance préventive devient continue et prédictive."
+        }
+      ]
+    },
+    {
+      "slug": "espace-exploration",
+      "name": "Espace & Exploration",
+      "tagline": "Sortir du berceau",
+      "summary": "Mars, la Lune, les astéroïdes : l'humanité sort de son berceau et rapporte des preuves.",
+      "accent": "#818cf8",
+      "ansi": 99,
+      "glyph": "✦",
+      "inventions": [
+        {
+          "slug": "curiosity",
+          "name": "Curiosity atterrit sur Mars",
+          "year": 2012,
+          "period": "fondations",
+          "inventors": "NASA, Jet Propulsion Laboratory",
+          "teaser": "Une grue céleste dépose un laboratoire roulant dans un cratère.",
+          "story": "Le rover Curiosity atterrit dans le cratère Gale après une descente qualifiée de sept minutes de terreur. Il analyse les roches et détecte les traces d'anciens environnements habitables.",
+          "impact": "Mars devient un laboratoire géologique. La question de l'eau ancienne trouve des réponses concrètes."
+        },
+        {
+          "slug": "kepler-452b",
+          "name": "Kepler-452b, cousine de la Terre",
+          "year": 2015,
+          "period": "fondations",
+          "inventors": "NASA, mission Kepler",
+          "teaser": "Une exoplanète rocheuse tourne autour d'une étoile semblable au Soleil.",
+          "story": "Le télescope Kepler détecte des milliers de planètes par la baisse de luminosité de leur étoile. Kepler-452b, un peu plus grande que la Terre, orbite dans une zone habitable.",
+          "impact": "La diversité des mondes devient une évidence statistique. La recherche de vie extraterrestre change d'échelle."
+        },
+        {
+          "slug": "perseverance-ingenuity",
+          "name": "Perseverance et l'hélicoptère Ingenuity",
+          "year": 2021,
+          "period": "percees",
+          "inventors": "NASA, Jet Propulsion Laboratory",
+          "teaser": "Pour la première fois, un engin vole dans l'air ténu d'une autre planète.",
+          "story": "Le rover Perseverance collecte des carottes de roche martienne tandis qu'Ingenuity effectue des vols autonomes. L'air martien, cent fois plus ténu que celui de la Terre, exige des pales tournant à des vitesses extrêmes.",
+          "impact": "L'exploration aérienne d'autres planètes devient possible. Les échantillons martiens attendent leur retour sur Terre."
+        },
+        {
+          "slug": "retour-asteroide",
+          "name": "Le retour d'échantillons d'astéroïde",
+          "year": 2023,
+          "period": "percees",
+          "inventors": "NASA OSIRIS-REx, JAXA Hayabusa2",
+          "teaser": "Des poussières vieilles de 4,5 milliards d'années arrivent sur Terre.",
+          "story": "Les missions rapportent des fragments d'astéroïdes intacts. Les analyses révèlent des molécules organiques et de l'eau liée aux minéraux, témoins de la formation du système solaire.",
+          "impact": "L'histoire de l'eau et du carbone sur Terre s'éclaire. Les laboratoires terrestres deviennent les seuls instruments capables de lire ces archives."
+        },
+        {
+          "slug": "base-lunaire",
+          "name": "La base lunaire permanente",
+          "year": 2031,
+          "period": "deploiement",
+          "inventors": "Artemis Partners, agences nationales",
+          "teaser": "Des humains passent l'hiver au pôle Sud de la Lune.",
+          "story": "Des modules habités s'installent près de cratères ombragés où la glace d'eau est accessible. L'énergie solaire, le recyclage de l'air et les imprimantes de régolithe rendent l'installation autonome.",
+          "impact": "La Lune devient un avant-poste scientifique et industriel. Les vols vers Mars s'appuient sur cette expérience."
+        },
+        {
+          "slug": "mission-mars",
+          "name": "La première mission habitée vers Mars",
+          "year": 2043,
+          "period": "maturite",
+          "inventors": "Alliance Mars 2043",
+          "teaser": "Six personnes quittent l'orbite terrestre pour ne revenir que dans trois ans.",
+          "story": "Un vaisseau à propulsion nucléaire-thermique emporte six astronautes vers Mars. La mission combine habitat orbital, descente et séjour de dix-huit mois, avec un support psychologique et médical continu.",
+          "impact": "L'humanité devient une espèce interplanétaire. Les débats sur la protection de Mars et le droit de l'espace prennent une dimension concrète."
+        }
+      ]
+    },
+    {
+      "slug": "nourrir-abreuver",
+      "name": "Nourrir & Abreuver",
+      "tagline": "Nourrir sans épuiser",
+      "summary": "Nourrir dix milliards de personnes sans épuiser les sols : cultiver, fermenter, avec précision.",
+      "accent": "#facc15",
+      "ansi": 178,
+      "glyph": "❋",
+      "inventions": [
+        {
+          "slug": "viande-cultivee",
+          "name": "Le premier burger de viande cultivée",
+          "year": 2013,
+          "period": "fondations",
+          "inventors": "Mark Post, Université de Maastricht",
+          "teaser": "Un steak naît de cellules souches, sans abattage.",
+          "story": "Des cellules musculaires cultivées en laboratoire forment un disque de muscle. Le burger est goûté en direct et coûte une fortune, mais la preuve de concept existe.",
+          "impact": "La viande de culture entre dans une course au coût et à l'échelle. L'élevage intensif cesse d'être la seule option."
+        },
+        {
+          "slug": "agriculture-precision",
+          "name": "L'agriculture de précision par satellite",
+          "year": 2018,
+          "period": "percees",
+          "inventors": "ESA, agences indiennes et brésiliennes",
+          "teaser": "Chaque parcelle reçoit exactement l'eau et l'azote dont elle a besoin.",
+          "story": "Des satellites, des drones et des capteurs de sol guident les tracteurs et les irrigateurs. Les intrants sont appliqués au mètre carré près, en fonction de la vigueur réelle des plantes.",
+          "impact": "Les rendements augmentent et la pollution des nappes recule. L'agriculture devient un métier de données autant que de terres."
+        },
+        {
+          "slug": "riz-resilient",
+          "name": "Le riz résilient à la sécheresse",
+          "year": 2020,
+          "period": "percees",
+          "inventors": "Institut international du riz, CGIAR",
+          "teaser": "Une variété ancienne croisée avec la génomique survit aux saisons sèches.",
+          "story": "Des croisements assistés par marqueurs introduisent des gènes de tolérance à la sécheresse et à la submersion dans des variétés productives. Les paysans disposent de semences adaptées aux saisons irrégulières.",
+          "impact": "Des millions d'hectares deviennent moins vulnérables. La sécurité alimentaire de l'Asie du Sud progresse."
+        },
+        {
+          "slug": "fermes-verticales",
+          "name": "Les fermes verticales autonomes",
+          "year": 2029,
+          "period": "deploiement",
+          "inventors": "Réseau UrbanHarvest",
+          "teaser": "Des tours de salade poussent sous LED, sans sol ni saison.",
+          "story": "Des bâtiments agricoles empilent des plateaux hydroponiques éclairés par LED. Des robots sèment, taillent et récoltent, tandis que l'eau circule en boucle fermée.",
+          "impact": "Les villes produisent une partie de leur alimentation fraîche. Les circuits courts deviennent industriels et mesurables."
+        },
+        {
+          "slug": "proteines-precision",
+          "name": "Les protéines de précision à grande échelle",
+          "year": 2038,
+          "period": "maturite",
+          "inventors": "Consortium Ferment Lab",
+          "teaser": "Des microbes produisent le lait et l'œuf sans vache ni poule.",
+          "story": "Des levures reprogrammées fabriquent des protéines identiques à celles du lait et du blanc d'œuf. La fermentation de précision atteint des volumes compatibles avec l'alimentation de masse.",
+          "impact": "L'élevage recule dans les produits transformés. Les terres libérées se reconvertissent en forêts et en cultures vivrières."
+        }
+      ]
+    },
+    {
+      "slug": "savoirs-lien",
+      "name": "Savoirs & Lien",
+      "tagline": "Relier les mémoires",
+      "summary": "Le savoir se structure, se traduit et se vérifie : les liens deviennent une infrastructure.",
+      "accent": "#22d3ee",
+      "ansi": 117,
+      "glyph": "⌘",
+      "inventions": [
+        {
+          "slug": "wikidata",
+          "name": "Wikidata, la mémoire structurée",
+          "year": 2012,
+          "period": "fondations",
+          "inventors": "Wikimedia Deutschland, communauté Wikipédia",
+          "teaser": "Le savoir humain cesse d'être une pile de pages pour devenir un graphe.",
+          "story": "Wikidata organise des faits reliés entre eux, lisibles par les humains et les machines. Les articles de Wikipédia peuvent désormais puiser dans une base de connaissances commune et multilingue.",
+          "impact": "Les encyclopédies deviennent interrogeables. Les moteurs de recherche et les assistants s'appuient sur des faits structurés."
+        },
+        {
+          "slug": "traduction-universelle",
+          "name": "La traduction neuronale universelle",
+          "year": 2016,
+          "period": "percees",
+          "inventors": "Google Translate, DeepL",
+          "teaser": "Une centaine de langues se répondent sans dictionnaire intermédiaire.",
+          "story": "Les modèles multilingues apprennent des représentations partagées entre les langues. Une phrase peut être traduite même si la paire de langues n'a jamais été vue, par transfert depuis une langue pivot.",
+          "impact": "Les barrières linguistiques reculent dans les services publics et le commerce. Les langues minoritaires gagnent une présence numérique."
+        },
+        {
+          "slug": "internet-satellite",
+          "name": "L'internet par satellite à basse orbite",
+          "year": 2020,
+          "period": "percees",
+          "inventors": "SpaceX Starlink, OneWeb",
+          "teaser": "Le ciel devient un maillage de routeurs pour les zones oubliées.",
+          "story": "Des milliers de petits satellites en orbite basse offrent une connexion à faible latence. Les terminaux à antenne réseau suivent automatiquement le satellite visible et changent de liaison sans coupure.",
+          "impact": "Les zones rurales et les navires accèdent à un haut débit. La gestion des orbites et de la pollution lumineuse devient un enjeu mondial."
+        },
+        {
+          "slug": "langue-des-signes-temps-reel",
+          "name": "La traduction en temps réel de la langue des signes",
+          "year": 2028,
+          "period": "deploiement",
+          "inventors": "Consortium SignWave",
+          "teaser": "Une caméra rend les mains lisibles pour ceux qui ne les connaissent pas.",
+          "story": "La vision par ordinateur reconnaît les configurations manuelles, les mouvements et les expressions du visage. La traduction s'affiche en sous-titres ou en voix de synthèse, avec une latence inférieure à la seconde.",
+          "impact": "Les personnes sourdes accèdent plus facilement aux services publics et aux réunions. La langue des signes gagne une place dans les interfaces."
+        },
+        {
+          "slug": "archives-verifiables",
+          "name": "Les archives humaines vérifiables",
+          "year": 2040,
+          "period": "maturite",
+          "inventors": "Bibliothèque mondiale, réseau des musées",
+          "teaser": "Chaque document porte sa preuve d'origine, résistant aux réécritures.",
+          "story": "Les archives combinent signatures cryptographiques, horodatage distribué et copies réparties. Un document peut être vérifié sans faire confiance à une autorité unique, même des décennies plus tard.",
+          "impact": "La mémoire collective résiste mieux à la falsification. Les historiens disposent d'une chaîne de preuve continue."
+        }
+      ]
+    }
+  ]
+}
