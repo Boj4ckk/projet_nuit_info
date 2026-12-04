@@ -77,8 +77,8 @@ export function parquet(seed) {
   for (let col = 0; col < 8; col++) {
     const offset = (col % 2) * plankH / 2;
     for (let row = -1; row < 3; row++) {
-      const light = 38 + rand() * 10;
-      g.fillStyle = `hsl(30, 38%, ${light}%)`;
+      const light = 27 + rand() * 6;
+      g.fillStyle = `hsl(26, 34%, ${light}%)`;
       g.fillRect(col * plankW, row * plankH + offset, plankW, plankH);
       g.strokeStyle = 'rgba(40, 24, 12, 0.55)';
       g.strokeRect(col * plankW + 0.5, row * plankH + offset + 0.5, plankW - 1, plankH - 1);
@@ -98,24 +98,67 @@ export function parquet(seed) {
   return toTexture(c);
 }
 
+const SERIF = 'Georgia, "Times New Roman", serif';
+
+const TONES = {
+  light: { ground: '#f4efe6', kicker: '#6b6256', title: '#1d1a16' },
+  dark: { ground: '#14161c', kicker: '#e0bf74', title: '#f4efe6' },
+};
+
+/** Seeded abstract motif (arcs and rules in the accent): each piece gets its own image, no real artwork. */
+function motif(g, w, h, accent, seed) {
+  const rand = seededRandom(seed);
+  const glow = g.createRadialGradient(w * 0.75, h * 0.3, 10, w * 0.75, h * 0.3, w * 0.8);
+  glow.addColorStop(0, `${accent}66`);
+  glow.addColorStop(1, 'transparent');
+  g.fillStyle = glow;
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = `${accent}aa`;
+  for (let i = 0; i < 7; i++) {
+    g.lineWidth = 1 + rand() * 3;
+    g.beginPath();
+    g.arc(w * (0.55 + rand() * 0.4), h * (0.1 + rand() * 0.5), 30 + rand() * 160, rand() * Math.PI, Math.PI * (1 + rand()));
+    g.stroke();
+  }
+}
+
 /**
- * Plaque under a piece: year and title only, the readable text lives in the DOM cartel.
- * @param {number} year
- * @param {string} title from the API, never hardcoded
- * @param {string} accent room identity colour, used as a rule only
+ * Text card drawn on canvas: year and title only, everything readable lives in the DOM cartel.
+ * @param {{kicker: string, title: string, accent: string, tone: 'light'|'dark', seed?: number, width?: number, height?: number}} spec
+ *   title comes from the API, never hardcoded
  */
-export function plaque(year, title, accent) {
-  const { c, g } = canvas2d(512, 256);
-  g.fillStyle = '#f4efe6';
-  g.fillRect(0, 0, 512, 256);
+export function card({ kicker, title, accent, tone, seed, width = 512, height = 256 }) {
+  const palette = TONES[tone];
+  const { c, g } = canvas2d(width, height);
+  g.fillStyle = palette.ground;
+  g.fillRect(0, 0, width, height);
+  if (seed !== undefined) motif(g, width, height, accent, seed);
   g.fillStyle = accent;
-  g.fillRect(36, 40, 6, 176);
-  g.fillStyle = '#5b5348';
-  g.font = '600 34px Georgia, "Times New Roman", serif';
-  g.fillText(String(year), 64, 84);
-  g.fillStyle = '#1d1a16';
-  g.font = '600 38px Georgia, "Times New Roman", serif';
-  wrapText(g, title, 64, 140, 420, 46, 2);
+  g.fillRect(36, height - 216, 6, 176);
+  g.fillStyle = palette.kicker;
+  g.font = `600 34px ${SERIF}`;
+  g.fillText(kicker, 64, height - 172);
+  g.fillStyle = palette.title;
+  g.font = `600 38px ${SERIF}`;
+  wrapText(g, title, 64, height - 116, width - 100, 46, 2);
+  const tx = toTexture(c);
+  tx.wrapS = THREE.ClampToEdgeWrapping;
+  tx.wrapT = THREE.ClampToEdgeWrapping;
+  return tx;
+}
+
+/**
+ * Doorway glow: dark at the top, the room's accent rising from the floor, like light spilling from the next room.
+ * @param {string} accent
+ */
+export function portal(accent) {
+  const { c, g } = canvas2d(64, 256);
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#0e1014');
+  grad.addColorStop(0.55, '#1b1e26');
+  grad.addColorStop(1, accent);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 256);
   const tx = toTexture(c);
   tx.wrapS = THREE.ClampToEdgeWrapping;
   tx.wrapT = THREE.ClampToEdgeWrapping;
