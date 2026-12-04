@@ -46,6 +46,7 @@ export function startImmersive({ museum, getRoom, getInvention, openPanel, onLea
       approach();
       showPanel(data.kind, data);
     },
+    onBack: () => closePanel(),
   });
 
   scene.ui.actions.append(

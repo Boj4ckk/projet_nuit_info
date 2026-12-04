@@ -64,9 +64,10 @@ function lighting(renderer, scene) {
 /**
  * Mounts the immersive first-person museum in `host`.
  * @param {HTMLElement} host
- * @param {{onActivate: (data: Object) => void}} hooks called when the visitor clicks what they aim at
+ * @param {{onActivate: (data: Object, approach: () => void) => void, onBack: () => void}} hooks
+ *   onActivate when the visitor clicks what they aim at, onBack on a second click while approached
  */
-export function mountMuseum(host, { onActivate }) {
+export function mountMuseum(host, { onActivate, onBack }) {
   const ui = hud();
   host.replaceChildren(ui.root);
   const renderer = new THREE.WebGLRenderer({ canvas: ui.canvas, antialias: true });
@@ -151,12 +152,15 @@ export function mountMuseum(host, { onActivate }) {
   const approach = (mesh) => {
     const pos = mesh.getWorldPosition(new THREE.Vector3());
     const { rotationY, distance } = mesh.userData;
-    nav.approach(approachPoint({ x: pos.x, z: pos.z, rotationY }, distance), rotationY);
+    const spot = approachPoint({ x: pos.x, z: pos.z, rotationY }, distance);
+    // Look down at a pedestal, level at a framed piece.
+    nav.approach(spot, rotationY, Math.atan2(pos.y - spot.y, distance));
     wake();
   };
 
   const onClick = () => {
-    if (state.hovered && !nav.isApproached()) onActivate(state.hovered.userData, () => approach(state.hovered));
+    if (nav.isApproached()) onBack();
+    else if (state.hovered) onActivate(state.hovered.userData, () => approach(state.hovered));
   };
   const onKey = (e) => {
     if (e.key.toLowerCase() === 'p' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) {

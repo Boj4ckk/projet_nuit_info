@@ -39,8 +39,9 @@ export function createNavigator(camera, surface) {
 
   const lookTarget = () => {
     const focusYaw = s.target ? s.target.yaw : s.baseYaw;
+    const focusPitch = s.target ? s.target.pitch : 0;
     const reach = s.target ? APPROACH_LOOK : 1;
-    return { yaw: focusYaw - s.pointer.x * YAW_LIMIT * reach, pitch: -s.pointer.y * PITCH_LIMIT * reach };
+    return { yaw: focusYaw - s.pointer.x * YAW_LIMIT * reach, pitch: focusPitch - s.pointer.y * PITCH_LIMIT * reach };
   };
 
   const walkInput = () => {
@@ -117,9 +118,10 @@ export function createNavigator(camera, surface) {
       s.target = null;
       s.back = null;
     },
-    approach: (p, yaw) => {
+    /** Glides to a viewing spot and settles the gaze on the piece (yaw, pitch). */
+    approach: (p, yaw, pitch = 0) => {
       s.back ??= { pos: s.pos.clone() };
-      s.target = { pos: new THREE.Vector3(p.x, p.y, p.z), yaw };
+      s.target = { pos: new THREE.Vector3(p.x, p.y, p.z), yaw, pitch };
       s.vel.set(0, 0, 0);
       s.keys.clear();
     },
