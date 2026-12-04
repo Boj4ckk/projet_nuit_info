@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from typing import Literal
 from uuid import uuid4
 
@@ -22,6 +23,7 @@ from app.adapters.http.negotiate import VARY_VALUE, client_kind, is_terminal_cli
 from app.adapters.http.terminal import build_terminal_router
 from app.adapters.http.terminal import render_root as render_terminal_root
 from app.adapters.llm.gardien_llm import GuardianLLM
+from app.adapters.mcp.server import build_mcp_server
 from app.adapters.museum_loader import load_museum
 from app.adapters.obs.logger import (
     Observability,
@@ -63,11 +65,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         museum_service=museum_service,
         guardian_service=guardian_service,
     )
+    mcp = build_mcp_server(services)
+    mcp_app = mcp.streamable_http_app()
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        async with mcp.session_manager.run():
+            yield
+
     app = FastAPI(
         title=museum.title,
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
+        lifespan=lifespan,
     )
     app.state.services = services
     app.add_middleware(
@@ -80,6 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     _install_handlers(app, services)
     app.include_router(build_api_router(museum_service, guardian_service))
     app.include_router(build_terminal_router(services))
+    app.router.routes.extend(mcp_app.routes)
     _install_root(app, services)
     _install_static(app, services)
     return app
