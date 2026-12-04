@@ -176,3 +176,55 @@ def complete_guardian(client: TestClient, session_id: str, answers=ANSWERS):
         )
     assert response is not None
     return response
+
+
+def test_unknown_verification_session_is_a_terminal_404(client: TestClient) -> None:
+    response = client.get("/verification/inconnue-2046", headers=CURL)
+
+    assert_terminal(response, 404)
+    assert "Session de vérification introuvable." in response.text
+
+
+def test_empty_terminal_answer_is_rejected(client: TestClient) -> None:
+    session_id = start_guardian(client)
+
+    response = client.post(
+        f"/verification/{session_id}",
+        headers=CURL,
+        data={"r": "   "},
+    )
+
+    assert_terminal(response, 422)
+    assert "La réponse est vide." in response.text
+
+
+def test_closed_terminal_session_is_rejected(client: TestClient) -> None:
+    session_id = start_guardian(client)
+    complete_guardian(client, session_id)
+
+    response = client.post(
+        f"/verification/{session_id}",
+        headers=CURL,
+        data={"r": "Encore une réponse."},
+    )
+
+    assert_terminal(response, 409)
+    assert "Cet interrogatoire est déjà terminé." in response.text
+
+
+def test_browser_verification_start_returns_form(client: TestClient) -> None:
+    response = client.get("/verification", headers=BROWSER)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'method="post"' in response.text
+    assert "Répondre au gardien" in response.text
+
+
+def test_browser_invention_returns_html(client: TestClient) -> None:
+    response = client.get("/invention/crispr-cas9", headers=BROWSER)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "CRISPR-Cas9" in response.text
+    assert "Récit" in response.text
