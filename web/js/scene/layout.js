@@ -101,6 +101,26 @@ export function layoutGallery(timeline, periods) {
 export const bayAt = (z, bays) => Math.min(Math.max(Math.floor((-z - GALLERY.entrance) / GALLERY.bay), 0), bays - 1);
 
 /**
+ * Splits a wall into solid runs and door lintels, so openings need no boolean geometry.
+ * @param {number} from wall start along its axis
+ * @param {number} to wall end along its axis
+ * @param {Array<{at: number, width: number}>} doors openings centred on `at`
+ * @returns {Array<{start: number, end: number, lintel: boolean}>}
+ */
+export function wallSegments(from, to, doors) {
+  const segments = [];
+  let cursor = from;
+  for (const d of [...doors].sort((a, b) => a.at - b.at)) {
+    const left = d.at - d.width / 2;
+    if (left > cursor) segments.push({ start: cursor, end: left, lintel: false });
+    segments.push({ start: left, end: left + d.width, lintel: true });
+    cursor = left + d.width;
+  }
+  if (to > cursor) segments.push({ start: cursor, end: to, lintel: false });
+  return segments;
+}
+
+/**
  * Viewing spot in front of a piece, along its normal.
  * @param {{x: number, z: number, rotationY: number}} p
  * @param {number} distance

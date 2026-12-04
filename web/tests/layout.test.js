@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  hashString, seededRandom, parseRange, yearToZ, layoutGallery, bayAt, bayStartZ, approachPoint, galleryLength, GALLERY,
+  hashString, seededRandom, parseRange, yearToZ, layoutGallery, bayAt, bayStartZ, approachPoint, galleryLength, wallSegments, GALLERY,
 } from '../js/scene/layout.js';
 
 const periods = [
@@ -51,6 +51,18 @@ test('bayAt clamps to existing bays', () => {
   assert.equal(bayAt(10, 4), 0);
   assert.equal(bayAt(bayStartZ(1) - 1, 4), 1);
   assert.equal(bayAt(-999, 4), 3);
+});
+
+test('wallSegments leaves openings for doors', () => {
+  assert.deepEqual(wallSegments(0, 10, []), [{ start: 0, end: 10, lintel: false }]);
+  assert.deepEqual(wallSegments(0, 10, [{ at: 7, width: 2 }, { at: 2, width: 2 }]), [
+    { start: 0, end: 1, lintel: false },
+    { start: 1, end: 3, lintel: true },
+    { start: 3, end: 6, lintel: false },
+    { start: 6, end: 8, lintel: true },
+    { start: 8, end: 10, lintel: false },
+  ]);
+  assert.deepEqual(wallSegments(0, 2, [{ at: 1, width: 2 }]), [{ start: 0, end: 2, lintel: true }]);
 });
 
 test('approachPoint stands in front of the piece', () => {
