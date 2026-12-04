@@ -199,3 +199,43 @@ def test_request_id_context_helpers() -> None:
     assert get_request_id() == ""
     set_request_id("abc")
     assert get_request_id() == "abc"
+
+
+def test_critical_level_and_time_filters(tmp_path: Path) -> None:
+    obs = Observability(tmp_path / "errors.db")
+    obs.critical(component="api", operation="GET /a", message="critical")
+
+    assert [row["component"] for row in obs.query_groups(since="2000-01-01T00:00:00.000Z")] == [
+        "api"
+    ]
+    assert [row["component"] for row in obs.query_groups(until="2999-01-01T00:00:00.000Z")] == [
+        "api"
+    ]
+    assert obs.query_groups(since="2999-01-01T00:00:00.000Z") == []
+
+
+def test_purge_failure_is_swallowed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    obs = Observability(tmp_path / "errors.db")
+
+    def fail_connect(self: Observability) -> sqlite3.Connection:
+        raise sqlite3.OperationalError("boom")
+
+    monkeypatch.setattr(Observability, "_connect", fail_connect)
+
+    assert obs.purge(days=1) == 0
+
+
+def test_get_observability_creates_default(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import app.adapters.obs.logger as logger_module
+
+    monkeypatch.setattr(logger_module, "_observability", None)
+    monkeypatch.setenv("MUSEUM_DB_PATH", str(tmp_path / "default.db"))
+
+    obs = logger_module.get_observability()
+
+    assert isinstance(obs, Observability)
+    assert logger_module.get_observability() is obs
