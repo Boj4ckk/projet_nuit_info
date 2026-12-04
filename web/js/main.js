@@ -6,7 +6,8 @@ import { renderMuseum } from './html/museum-view.js';
 import { renderRoom } from './html/room-view.js';
 import { renderInvention } from './html/invention-view.js';
 import { renderRegistry } from './html/registry-view.js';
-import { getRoom, getInvention, getRegistry, vote } from './api.js';
+import { renderGuardian } from './ui/guardian.js';
+import { getRoom, getInvention, getRegistry, vote, startGuardian, answerGuardian, abandonGuardian } from './api.js';
 
 /** @param {string} slug */
 async function castVote(slug) {
@@ -32,6 +33,10 @@ const VIEWS = {
     return { node: renderInvention(inv, m, room, voting), title: inv.name };
   },
   registry: async () => ({ node: renderRegistry(await getRegistry()), title: 'Registre' }),
+  guardian: async () => ({
+    ...renderGuardian({ start: startGuardian, answer: answerGuardian, abandon: abandonGuardian }),
+    title: 'Poste de vérification',
+  }),
 };
 
 const notFound = () => ({
@@ -49,17 +54,33 @@ const failure = (error) => ({
   title: 'Erreur',
 });
 
+/** @param {string} view */
+function markCurrentNav(view) {
+  for (const a of document.querySelectorAll('.site-header nav a')) {
+    if (parseRoute(a.getAttribute('href')).view === view) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+}
+
 let renderToken = 0;
+/** Cleanup of the view on screen (guardian session, WebGL context): run before the next one mounts. */
+let disposeCurrent = () => {};
 
 async function render() {
   const token = ++renderToken;
   const route = parseRoute(location.hash);
   const view = VIEWS[route.view];
   const main = document.getElementById('view');
+  markCurrentNav(route.view);
   main.setAttribute('aria-busy', 'true');
   const result = view ? await view(route).catch(failure) : notFound();
   // A slower earlier navigation must not overwrite the page the visitor is now on.
-  if (token !== renderToken) return;
+  if (token !== renderToken) {
+    result.dispose?.();
+    return;
+  }
+  disposeCurrent();
+  disposeCurrent = result.dispose ?? (() => {});
   main.replaceChildren(result.node);
   main.removeAttribute('aria-busy');
   document.title = `${result.title} · Musée des Réussites`;
