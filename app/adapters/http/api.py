@@ -44,11 +44,11 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
     """Build the JSON router around museum and guardian services."""
     router = APIRouter(prefix="/api", tags=["museum"])
 
-    @router.get("/museum", response_model=MuseumOut)
+    @router.get("/museum")
     def get_museum_endpoint() -> MuseumOut:
         return _museum_out(service.museum)
 
-    @router.get("/rooms/{slug}", response_model=RoomDetailOut)
+    @router.get("/rooms/{slug}")
     def get_room_endpoint(slug: str) -> RoomDetailOut:
         try:
             room = service.get_room(slug)
@@ -56,7 +56,7 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
             raise ApiError(404, "room_not_found", _detail(exc)) from exc
         return _room_out(service, room)
 
-    @router.get("/inventions/{slug}", response_model=InventionDetailOut)
+    @router.get("/inventions/{slug}")
     def get_invention_endpoint(slug: str) -> InventionDetailOut:
         try:
             invention = service.get_invention(slug)
@@ -64,11 +64,11 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
             raise ApiError(404, "invention_not_found", _detail(exc)) from exc
         return _invention_out(invention, service.db.vote_count(slug))
 
-    @router.get("/registry", response_model=RegistryOut)
+    @router.get("/registry")
     def get_registry_endpoint() -> RegistryOut:
         return _registry_out(service.registry())
 
-    @router.post("/inventions/{slug}/vote", response_model=VoteOut)
+    @router.post("/inventions/{slug}/vote")
     def vote_endpoint(
         slug: str, payload: Annotated[VoteIn | None, Body()] = None
     ) -> VoteOut:
@@ -81,11 +81,11 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
             raise ApiError(400, "invalid_alias", _detail(exc)) from exc
         return VoteOut(slug=voted_slug, votes=votes)
 
-    @router.post("/guardian/sessions", response_model=GuardianSessionOut)
+    @router.post("/guardian/sessions")
     def start_guardian_endpoint() -> GuardianSessionOut:
         return _guardian_session_out(guardian.start())
 
-    @router.get("/guardian/sessions/{session_id}", response_model=GuardianStateOut)
+    @router.get("/guardian/sessions/{session_id}")
     def get_guardian_endpoint(session_id: str) -> GuardianStateOut:
         try:
             session = guardian.get(session_id)
@@ -102,7 +102,6 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
 
     @router.post(
         "/guardian/sessions/{session_id}/answers",
-        response_model=GuardianAnswerOut,
     )
     def answer_guardian_endpoint(
         session_id: str, payload: GuardianAnswerIn
@@ -121,7 +120,6 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
 
     @router.post(
         "/guardian/sessions/{session_id}/abandon",
-        response_model=AbandonOut,
     )
     def abandon_guardian_endpoint(session_id: str) -> AbandonOut:
         try:
