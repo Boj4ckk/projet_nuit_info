@@ -38,6 +38,7 @@ async function request(path, body) {
       const err = data?.error ?? {};
       throw new ApiError(err.code ?? 'http_error', err.message ?? `Erreur ${res.status}`, res.status);
     }
+    if (data === null) throw new ApiError('bad_payload', 'Réponse illisible du serveur.', res.status);
     return data;
   } catch (e) {
     if (e instanceof ApiError) throw e;
@@ -48,14 +49,28 @@ async function request(path, body) {
   }
 }
 
+/** @type {Map<string, Promise<any>>} */
+const inFlight = new Map();
+
+/**
+ * Shares one in-flight GET between callers: the DOM view, the 3D layer and the cartel ask for the
+ * same resource at once, and duplicate requests were seen stalling. Never caches a settled answer,
+ * so vote counts stay fresh.
+ * @param {string} path
+ */
+function get(path) {
+  if (!inFlight.has(path)) inFlight.set(path, request(path).finally(() => inFlight.delete(path)));
+  return inFlight.get(path);
+}
+
 const enc = encodeURIComponent;
 
-export const getMuseum = () => request('/api/museum');
+export const getMuseum = () => get('/api/museum');
 /** @param {string} slug */
-export const getRoom = (slug) => request(`/api/rooms/${enc(slug)}`);
+export const getRoom = (slug) => get(`/api/rooms/${enc(slug)}`);
 /** @param {string} slug */
-export const getInvention = (slug) => request(`/api/inventions/${enc(slug)}`);
-export const getRegistry = () => request('/api/registry');
+export const getInvention = (slug) => get(`/api/inventions/${enc(slug)}`);
+export const getRegistry = () => get('/api/registry');
 /** @param {string} slug @param {string} alias */
 export const vote = (slug, alias) => request(`/api/inventions/${enc(slug)}/vote`, { alias });
 export const startGuardian = () => request('/api/guardian/sessions', {});

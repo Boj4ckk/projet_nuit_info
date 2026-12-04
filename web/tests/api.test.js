@@ -33,6 +33,20 @@ test('contract error envelope becomes an ApiError', async () => {
   await assert.rejects(getRoom('nope'), (e) => e instanceof ApiError && e.code === 'room_not_found' && e.status === 404);
 });
 
+test('concurrent identical GETs share one request', async () => {
+  const calls = stubFetch(200, { slug: 'x' });
+  const [a, b] = await Promise.all([getRoom('x'), getRoom('x')]);
+  assert.equal(calls.length, 1);
+  assert.equal(a, b);
+  await getRoom('x');
+  assert.equal(calls.length, 2);
+});
+
+test('an OK response without a JSON body is an error, not null', async () => {
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError('empty'); } });
+  await assert.rejects(getRoom('y'), (e) => e instanceof ApiError && e.code === 'bad_payload');
+});
+
 test('network failure becomes an ApiError', async () => {
   globalThis.fetch = async () => { throw new TypeError('failed'); };
   await assert.rejects(getRoom('x'), (e) => e instanceof ApiError && e.code === 'network');
