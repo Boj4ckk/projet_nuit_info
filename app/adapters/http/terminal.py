@@ -150,9 +150,13 @@ def render_root(services: Services, request_id: str) -> str:
     lines.append("")
     for pitch_line in services.museum.pitch:
         lines.extend(wrap(pitch_line, TERMINAL_WIDTH))
-    lines.append("")
-    lines.append("Commandes : /salles  /registre  /verification")
-    lines.append(f"request-id : {request_id}")
+    lines.extend(
+        (
+            "",
+            "Commandes : /salles  /registre  /verification",
+            f"request-id : {request_id}",
+        )
+    )
     return _join(lines)
 
 
@@ -174,9 +178,13 @@ def render_rooms(services: Services, request_id: str) -> str:
         f"{_safe(period.label)} {_safe(period.range)}" for period in services.museum.periods
     )
     lines.extend(wrap(f"Périodes : {periods}", TERMINAL_WIDTH))
-    lines.append("")
-    lines.append("Une pièce : /invention/{slug} · Registre : /registre")
-    lines.append(f"request-id : {request_id}")
+    lines.extend(
+        (
+            "",
+            "Une pièce : /invention/{slug} · Registre : /registre",
+            f"request-id : {request_id}",
+        )
+    )
     return _join(lines)
 
 
@@ -210,9 +218,13 @@ def render_invention(
         width=TERMINAL_WIDTH,
         color=room.ansi,
     )
-    lines.append("")
-    lines.append("Retour : /salles · /registre · /verification")
-    lines.append(f"request-id : {request_id}")
+    lines.extend(
+        (
+            "",
+            "Retour : /salles · /registre · /verification",
+            f"request-id : {request_id}",
+        )
+    )
     return _join(lines)
 
 
@@ -262,9 +274,13 @@ def render_registry(
         lines.extend(table(("Invention", "Nom", "Votes"), vote_rows, width=TERMINAL_WIDTH))
     else:
         lines.append("Aucun vote pour l'instant.")
-    lines.append("")
-    lines.append("Signer : /verification · Accueil : /")
-    lines.append(f"request-id : {request_id}")
+    lines.extend(
+        (
+            "",
+            "Signer : /verification · Accueil : /",
+            f"request-id : {request_id}",
+        )
+    )
     return _join(lines)
 
 
@@ -299,9 +315,13 @@ def render_verification(
                 "  ",
             )
         )
-        lines.append("")
-        lines.append('  > curl -sL -d "r=VOTRE RÉPONSE" \\')
-        lines.append(truncate(f"    {base_url}/verification/{session.session_id}", 76))
+        lines.extend(
+            (
+                "",
+                '  > curl -sL -d "r=VOTRE RÉPONSE" \\',
+                truncate(f"    {base_url}/verification/{session.session_id}", 76),
+            )
+        )
     elif session.verdict is not None:
         verdict = session.verdict
         lines.extend(
