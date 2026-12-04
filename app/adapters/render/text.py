@@ -135,7 +135,7 @@ def wrap(text: str, width: int = TERMINAL_WIDTH) -> list[str]:
         current_width += token_width
     if current or not lines:
         flush()
-    return [line for line in lines]
+    return list(lines)
 
 
 def _split_at_space(lines: list[str], current: list[str], index: int) -> None:
