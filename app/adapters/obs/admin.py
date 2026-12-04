@@ -114,10 +114,11 @@ def build_admin_router(services: Services) -> APIRouter:
 
 def _authorized(request: Request, services: Services) -> bool:
     header = request.headers.get("authorization", "")
-    if not header.startswith("Basic "):
+    scheme, separator, encoded = header.partition(" ")
+    if not separator or scheme.lower() != "basic" or not encoded:
         return False
     try:
-        decoded = base64.b64decode(header[6:], validate=True).decode("utf-8")
+        decoded = base64.b64decode(encoded, validate=True).decode("utf-8")
     except (ValueError, UnicodeDecodeError):
         return False
     user, separator, password = decoded.partition(":")
