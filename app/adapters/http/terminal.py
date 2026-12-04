@@ -47,107 +47,123 @@ def build_terminal_router(services: Services) -> APIRouter:
 
     @router.get("/salles")
     def rooms_screen(request: Request) -> Response:
-        if is_terminal_client(request):
-            return _text(render_rooms(services, _request_id(request)))
-        return HTMLResponse(html_fallback.render_rooms(services.museum, _request_id(request)))
+        return _rooms_response(services, request)
 
     @router.get(
         "/invention/{slug}",
         responses={404: {"description": "Pièce introuvable."}},
     )
     def invention_screen(slug: str, request: Request) -> Response:
-        try:
-            invention = services.museum_service.get_invention(slug)
-            room = services.museum.get_room(invention.room_slug)
-            period = services.museum.get_period(invention.period)
-        except (InventionNotFound, RoomNotFound, PeriodNotFound) as exc:
-            raise HTTPException(404, f"Pièce introuvable : {slug}") from exc
-        votes = services.db.vote_count(invention.slug)
-        if is_terminal_client(request):
-            return _text(
-                render_invention(
-                    invention,
-                    room,
-                    period,
-                    votes,
-                    _base_url(request),
-                    _request_id(request),
-                )
-            )
-        return HTMLResponse(
-            html_fallback.render_invention(
-                invention, room, period, votes, _request_id(request)
-            )
-        )
+        return _invention_response(services, slug, request)
 
     @router.get("/registre")
     def registry_screen(request: Request) -> Response:
-        summary = services.museum_service.registry()
-        if is_terminal_client(request):
-            return _text(render_registry(services, summary, _request_id(request)))
-        return HTMLResponse(html_fallback.render_registry(summary, _request_id(request)))
+        return _registry_response(services, request)
 
     @router.get("/verification")
     def verification_start(request: Request) -> Response:
-        session = services.guardian_service.start()
-        if is_terminal_client(request):
-            return _text(
-                render_verification(
-                    session,
-                    _base_url(request),
-                    _request_id(request),
-                )
-            )
-        return HTMLResponse(
-            html_fallback.render_verification(session, _request_id(request))
-        )
+        return _verification_start_response(services, request)
 
     @router.get("/verification/{session_id}")
     def verification_status(session_id: str, request: Request) -> Response:
-        try:
-            session = services.guardian_service.get(session_id)
-        except GuardianError as exc:
-            raise _guardian_http_error(exc) from exc
-        if is_terminal_client(request):
-            return _text(
-                render_verification(
-                    session,
-                    _base_url(request),
-                    _request_id(request),
-                )
-            )
-        return HTMLResponse(html_fallback.render_verification(session, _request_id(request)))
+        return _verification_status_response(services, session_id, request)
 
     @router.post(
         "/verification/{session_id}",
         responses={422: {"description": "Réponse vide ou invalide."}},
     )
     async def verification_answer(session_id: str, request: Request) -> Response:
-        body = (await request.body()).decode("utf-8", errors="replace")
-        values = parse_qs(body, keep_blank_values=True)
-        answer = values.get("r", [""])[0]
-        if not answer.strip():
-            raise HTTPException(422, "La réponse est vide.")
-        try:
-            turn = services.guardian_service.answer(session_id, answer)
-        except GuardianError as exc:
-            raise _guardian_http_error(exc) from exc
-        if is_terminal_client(request):
-            return _text(
-                render_verification(
-                    turn.session,
-                    _base_url(request),
-                    _request_id(request),
-                    reply=turn.reply,
-                )
-            )
-        return HTMLResponse(
-            html_fallback.render_verification(
-                turn.session, _request_id(request), reply=turn.reply
-            )
-        )
+        return await _verification_answer_response(services, session_id, request)
 
     return router
+
+
+def _rooms_response(services: Services, request: Request) -> Response:
+    if is_terminal_client(request):
+        return _text(render_rooms(services, _request_id(request)))
+    return HTMLResponse(html_fallback.render_rooms(services.museum, _request_id(request)))
+
+
+def _invention_response(services: Services, slug: str, request: Request) -> Response:
+    try:
+        invention = services.museum_service.get_invention(slug)
+        room = services.museum.get_room(invention.room_slug)
+        period = services.museum.get_period(invention.period)
+    except (InventionNotFound, RoomNotFound, PeriodNotFound) as exc:
+        raise HTTPException(404, f"Pièce introuvable : {slug}") from exc
+    votes = services.db.vote_count(invention.slug)
+    if is_terminal_client(request):
+        return _text(
+            render_invention(
+                invention,
+                room,
+                period,
+                votes,
+                _base_url(request),
+                _request_id(request),
+            )
+        )
+    return HTMLResponse(
+        html_fallback.render_invention(invention, room, period, votes, _request_id(request))
+    )
+
+
+def _registry_response(services: Services, request: Request) -> Response:
+    summary = services.museum_service.registry()
+    if is_terminal_client(request):
+        return _text(render_registry(services, summary, _request_id(request)))
+    return HTMLResponse(html_fallback.render_registry(summary, _request_id(request)))
+
+
+def _verification_start_response(services: Services, request: Request) -> Response:
+    session = services.guardian_service.start()
+    if is_terminal_client(request):
+        return _text(render_verification(session, _base_url(request), _request_id(request)))
+    return HTMLResponse(html_fallback.render_verification(session, _request_id(request)))
+
+
+def _verification_status_response(
+    services: Services,
+    session_id: str,
+    request: Request,
+) -> Response:
+    try:
+        session = services.guardian_service.get(session_id)
+    except GuardianError as exc:
+        raise _guardian_http_error(exc) from exc
+    if is_terminal_client(request):
+        return _text(render_verification(session, _base_url(request), _request_id(request)))
+    return HTMLResponse(html_fallback.render_verification(session, _request_id(request)))
+
+
+async def _verification_answer_response(
+    services: Services,
+    session_id: str,
+    request: Request,
+) -> Response:
+    body = (await request.body()).decode("utf-8", errors="replace")
+    values = parse_qs(body, keep_blank_values=True)
+    answer = values.get("r", [""])[0]
+    if not answer.strip():
+        raise HTTPException(422, "La réponse est vide.")
+    try:
+        turn = services.guardian_service.answer(session_id, answer)
+    except GuardianError as exc:
+        raise _guardian_http_error(exc) from exc
+    if is_terminal_client(request):
+        return _text(
+            render_verification(
+                turn.session,
+                _base_url(request),
+                _request_id(request),
+                reply=turn.reply,
+            )
+        )
+    return HTMLResponse(
+        html_fallback.render_verification(
+            turn.session, _request_id(request), reply=turn.reply
+        )
+    )
 
 
 def render_root(services: Services, request_id: str) -> str:
