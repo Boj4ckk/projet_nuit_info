@@ -1,0 +1,20 @@
+[38;5;214m╔══════════════════════════════════════════════════════════════════════════════╗[0m
+[38;5;214m║ LES HUIT SALLES                                                              ║[0m
+[38;5;214m╚══════════════════════════════════════════════════════════════════════════════╝[0m
+
+Salle                     │ Proposition            │ Pièces
+──────────────────────────┼────────────────────────┼───────
+[1m[38;5;120m✚ Santé & Vivant[0m          │ Réparer le vivant      │ 6     [0m
+[1m[38;5;111m⚛ Science Fondamentale[0m    │ Écouter l'invisible    │ 6     [0m
+[1m[38;5;213m◈ Intelligence & Machines[0m │ Apprendre à apprendre  │ 6     [0m
+[1m[38;5;214m☀ Énergie & Climat[0m        │ Décarboner le monde    │ 6     [0m
+[1m[38;5;183m⬡ Matière & Fabrication[0m   │ Fabriquer l'impossible │ 6     [0m
+[1m[38;5;99m✦ Espace & Exploration[0m    │ Sortir du berceau      │ 6     [0m
+[1m[38;5;178m❋ Nourrir & Abreuver[0m      │ Nourrir sans épuiser   │ 5     [0m
+[1m[38;5;117m⌘ Savoirs & Lien[0m          │ Relier les mémoires    │ 5     [0m
+
+Périodes : Fondations 2006-2015 · Percées 2016-2025 · Déploiement 2026-2035 ·
+Maturité 2036-2046
+
+Une pièce : /invention/{slug} · Registre : /registre
+request-id : <request-id>

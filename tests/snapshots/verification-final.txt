@@ -1,0 +1,44 @@
+[38;5;214m╔══════════════════════════════════════════════════════════════════════════════╗[0m
+[38;5;214m║ ARCHIVES DU MUSÉE · POSTE DE VÉRIFICATION 7                                  ║[0m
+[38;5;214m╠══════════════════════════════════════════════════════════════════════════════╣[0m
+[38;5;214m║ session <session-id>                                                    ║[0m
+[38;5;214m╚══════════════════════════════════════════════════════════════════════════════╝[0m
+
+  L'interrogatoire s'arrête ici. Je rends mon verdict.
+
+[38;5;214m╔══════════════════════════════════════════════════════════════════════════════╗[0m
+[38;5;214m║ VERDICT                                                                      ║[0m
+[38;5;214m╠══════════════════════════════════════════════════════════════════════════════╣[0m
+[38;5;214m║ humain confirmé · confiance 72 %                                             ║[0m
+[38;5;214m║ Lecture déterministe : human. Signaux : longueur +0.00 (Longueur sans indice ║[0m
+[38;5;214m║ net.); regularite +0.00 (Régularité sans conclusion.); hesitation +0.35      ║[0m
+[38;5;214m║ (Marqueurs d'hésitation présents, difficiles à simuler.); sensoriel +0.40    ║[0m
+[38;5;214m║ (Détails sensoriels ou locaux concrets.); piege +0.00 (Réaction au piège     ║[0m
+[38;5;214m║ ambiguë.); contradiction +0.00 (Aucune contradiction détectable.);           ║[0m
+[38;5;214m║ ponctuation -0.25 (Ponctuation et capitales trop régulières.); aveu_ia +0.00 ║[0m
+[38;5;214m║ (Aucun aveu de nature machine.); injection +0.00 (Aucune tentative           ║[0m
+[38;5;214m║ d'injection détectée.).                                                      ║[0m
+[38;5;214m╚══════════════════════════════════════════════════════════════════════════════╝[0m
+
+Signal        │ Poids │ Note                        
+──────────────┼───────┼─────────────────────────────
+longueur      │ +0.00 │ Longueur sans indice net.   
+regularite    │ +0.00 │ Régularité sans conclusion. 
+hesitation    │ +0.35 │ Marqueurs d'hésitation      
+              │       │ présents, difficiles à      
+              │       │ simuler.                    
+sensoriel     │ +0.40 │ Détails sensoriels ou locaux
+              │       │ concrets.                   
+piege         │ +0.00 │ Réaction au piège ambiguë.  
+contradiction │ +0.00 │ Aucune contradiction        
+              │       │ détectable.                 
+ponctuation   │ -0.25 │ Ponctuation et capitales    
+              │       │ trop régulières.            
+aveu_ia       │ +0.00 │ Aucun aveu de nature        
+              │       │ machine.                    
+injection     │ +0.00 │ Aucune tentative d'injection
+              │       │ détectée.                   
+
+Le registre a été mis à jour : /registre
+
+request-id : <request-id>

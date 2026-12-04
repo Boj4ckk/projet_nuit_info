@@ -1,0 +1,15 @@
+[38;5;214m╔══════════════════════════════════════════════════════════════════════════════╗[0m
+[38;5;214m║ ARCHIVES DU MUSÉE · POSTE DE VÉRIFICATION 7                                  ║[0m
+[38;5;214m╠══════════════════════════════════════════════════════════════════════════════╣[0m
+[38;5;214m║ session <session-id>                                                    ║[0m
+[38;5;214m╚══════════════════════════════════════════════════════════════════════════════╝[0m
+
+  Tiens, un détail que je n'aurais pas inventé. Continue, tu m'intéresses.
+
+  Question 2/6 — Quelle partie de votre corps vous fait le plus mal en ce
+  moment, même très légèrement ?
+
+  > curl -sL -d "r=VOTRE RÉPONSE" \
+    http://testserver/verification/<session-id>
+
+request-id : <request-id>

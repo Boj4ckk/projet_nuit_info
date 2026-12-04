@@ -1,0 +1,10 @@
+[38;5;214m╔══════════════════════════════════════════════════════════════════════════════╗[0m
+[38;5;214m║ Le Musée des Réussites de l'Humanité                                         ║[0m
+[38;5;214m╚══════════════════════════════════════════════════════════════════════════════╝[0m
+
+De 2006 à 2046, l'humanité a changé sa façon de vivre, de soigner et de rêver.
+Huit salles, quarante-six réussites, quatre décennies d'audace.
+Entrez, mais sachez-le : en 2046, les machines signent aussi le registre.
+
+Commandes : /salles  /registre  /verification
+request-id : <request-id>

@@ -1,0 +1,23 @@
+[38;5;120m╔══════════════════════════════════════════════════════════════════════════════╗[0m
+[38;5;120m║ ✚ CRISPR-Cas9, les ciseaux génétiques                                        ║[0m
+[38;5;120m╠══════════════════════════════════════════════════════════════════════════════╣[0m
+[38;5;120m║ Année 2012 · Fondations (2006-2015)                                          ║[0m
+[38;5;120m║ Salle : Santé & Vivant                                                       ║[0m
+[38;5;120m║ Inventeurs : Jennifer Doudna, Emmanuelle Charpentier                         ║[0m
+[38;5;120m║                                                                              ║[0m
+[38;5;120m║ RÉCIT                                                                        ║[0m
+[38;5;120m║ En 2012, deux biochimistes montrent qu'une bactérie possède un système       ║[0m
+[38;5;120m║ immunitaire réutilisable pour éditer n'importe quel génome. Une ARN guide    ║[0m
+[38;5;120m║ une enzyme jusqu'à une séquence précise, puis la coupe.                      ║[0m
+[38;5;120m║                                                                              ║[0m
+[38;5;120m║ IMPACT                                                                       ║[0m
+[38;5;120m║ La biologie devient éditable en quelques heures. Les thérapies génétiques,   ║[0m
+[38;5;120m║ l'agriculture et la recherche fondamentale changent d'échelle.               ║[0m
+[38;5;120m║                                                                              ║[0m
+[38;5;120m║ Votes : 0                                                                    ║[0m
+[38;5;120m║                                                                              ║[0m
+[38;5;120m║ Voter : curl -sL -X POST http://testserver/api/inventions/crispr-cas9/vote   ║[0m
+[38;5;120m╚══════════════════════════════════════════════════════════════════════════════╝[0m
+
+Retour : /salles · /registre · /verification
+request-id : <request-id>
