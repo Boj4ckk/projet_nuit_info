@@ -25,6 +25,7 @@ from app.adapters.http.terminal import render_root as render_terminal_root
 from app.adapters.llm.gardien_llm import GuardianLLM
 from app.adapters.mcp.server import build_mcp_server
 from app.adapters.museum_loader import load_museum
+from app.adapters.obs.admin import build_admin_router
 from app.adapters.obs.logger import (
     Observability,
     configure_observability,
@@ -91,6 +92,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     _install_handlers(app, services)
     app.include_router(build_api_router(museum_service, guardian_service))
     app.include_router(build_terminal_router(services))
+    app.include_router(build_admin_router(services))
     app.router.routes.extend(mcp_app.routes)
     _install_root(app, services)
     _install_static(app, services)
