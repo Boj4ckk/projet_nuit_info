@@ -2,10 +2,16 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
-from app.adapters.mcp.server import SlidingWindowLimiter
+from app.adapters.mcp.server import (
+    SlidingWindowLimiter,
+    _session_key,
+    _vote_invention_tool,
+)
 from app.config import Settings
+from app.domain.registre import RegistryError
 from app.main import create_app
 from fastapi.testclient import TestClient
 from mcp.server.fastmcp.exceptions import ToolError
@@ -248,3 +254,44 @@ def test_tool_validation_rejects_short_alias_and_large_limit(client: TestClient)
     ):
         result = session.request("tools/call", {"name": name, "arguments": arguments})
         assert result["isError"] is True
+
+
+def test_session_key_falls_back_to_anonymous() -> None:
+    assert _session_key(None) == "anonymous"
+    empty = SimpleNamespace(request_context=SimpleNamespace(request=None))
+    assert _session_key(empty) == "anonymous"
+
+
+def test_session_key_reads_headers_and_client_host() -> None:
+    session_ctx = SimpleNamespace(
+        request_context=SimpleNamespace(
+            request=SimpleNamespace(headers={"mcp-session-id": "abc"})
+        )
+    )
+    assert _session_key(session_ctx) == "mcp:abc"
+
+    forwarded_ctx = SimpleNamespace(
+        request_context=SimpleNamespace(
+            request=SimpleNamespace(headers={"x-forwarded-for": "1.2.3.4, 5.6.7.8"})
+        )
+    )
+    assert _session_key(forwarded_ctx) == "ip:1.2.3.4"
+
+    client_ctx = SimpleNamespace(
+        request_context=SimpleNamespace(
+            request=SimpleNamespace(headers=None, client=SimpleNamespace(host="9.9.9.9"))
+        )
+    )
+    assert _session_key(client_ctx) == "ip:9.9.9.9"
+
+
+def test_vote_tool_maps_registry_error() -> None:
+    class FakeService:
+        def vote(self, slug: str, alias: str | None) -> tuple[str, int]:
+            raise RegistryError("alias invalide")
+
+    services = SimpleNamespace(museum_service=FakeService())
+    limiter = SlidingWindowLimiter()
+
+    with pytest.raises(ToolError, match="Alias invalide"):
+        _vote_invention_tool(services, limiter, None, "crispr-cas9", "bad alias")
