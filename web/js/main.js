@@ -40,12 +40,12 @@ const VIEWS = {
 };
 
 const notFound = () => ({
-  node: el('div', { class: 'state' }, [el('h1', {}, 'Salle introuvable'), el('p', {}, el('a', { href: '#/' }, "Revenir à l'entrée du musée"))]),
+  node: el('div', { class: 'state' }, [el('h1', {}, 'Cette pièce n’est pas exposée'), el('p', {}, el('a', { href: '#/' }, "Revenir à l'entrée du musée"))]),
   title: 'Introuvable',
 });
 
-/** @param {Error} error */
-const failure = (error) => ({
+/** @param {Error & {status?: number}} error a 404 is a wrong link, not an outage: no retry button */
+const failure = (error) => (error.status === 404 ? notFound() : {
   node: el('div', { class: 'state', role: 'alert' }, [
     el('h1', {}, 'Cette salle ne répond pas'),
     el('p', {}, error.message),
