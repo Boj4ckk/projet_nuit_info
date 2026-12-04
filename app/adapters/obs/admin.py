@@ -16,6 +16,9 @@ ADMIN_REALM = 'Basic realm="Musee des Reussites", charset="UTF-8"'
 COMPONENTS = ("http", "api", "terminal", "mcp", "domain", "db", "llm")
 LEVELS = ("WARNING", "ERROR", "CRITICAL")
 MAX_FILTER_LENGTH = 120
+PANEL_CLOSE = "</div>"
+TABLE_CLOSE = "</tbody></table>"
+PRE_CLOSE = "</pre>"
 
 
 def build_admin_router(services: Services) -> APIRouter:
@@ -67,7 +70,10 @@ def build_admin_router(services: Services) -> APIRouter:
             headers={"X-Request-Id": _request_id(request)},
         )
 
-    @router.get("/admin/boom")
+    @router.get(
+        "/admin/boom",
+        responses={500: {"description": "Erreur simulée pour la démonstration."}},
+    )
     def boom(
         request: Request,
         kind: Literal["sql", "code", "llm", "http", "db"] = "code",
@@ -119,7 +125,7 @@ def _authorized(request: Request, services: Services) -> bool:
         return False
     try:
         decoded = base64.b64decode(encoded, validate=True).decode("utf-8")
-    except (ValueError, UnicodeDecodeError):
+    except ValueError:
         return False
     user, separator, password = decoded.partition(":")
     if not separator:
@@ -204,17 +210,31 @@ def _page(
         "</form></div>",
     ]
     if filters["request_id"]:
-        body.append('<div class="panel"><h2>Requête ' + _e(filters["request_id"]) + "</h2>")
-        body.append(_rows_table(request_rows, empty="Aucune entrée pour ce request-id."))
-        body.append("</div>")
+        body.extend(
+            (
+                '<div class="panel"><h2>Requête '
+                + _e(filters["request_id"])
+                + "</h2>",
+                _rows_table(request_rows, empty="Aucune entrée pour ce request-id."),
+                PANEL_CLOSE,
+            )
+        )
     if entry is not None:
-        body.append('<div class="panel"><h2>Entrée #' + str(entry["id"]) + "</h2>")
-        body.append(_entry_detail(entry))
-        body.append("</div>")
+        body.extend(
+            (
+                '<div class="panel"><h2>Entrée #' + str(entry["id"]) + "</h2>",
+                _entry_detail(entry),
+                PANEL_CLOSE,
+            )
+        )
     if filters["fingerprint"]:
-        body.append('<div class="panel"><h2>Occurrences de l\'empreinte</h2>')
-        body.append(_rows_table(occurrences, empty="Aucune occurrence."))
-        body.append("</div>")
+        body.extend(
+            (
+                '<div class="panel"><h2>Occurrences de l\'empreinte</h2>',
+                _rows_table(occurrences, empty="Aucune occurrence."),
+                PANEL_CLOSE,
+            )
+        )
     body.append('<div class="panel"><h2>Groupes récents</h2>')
     if groups:
         body.append(
@@ -234,10 +254,10 @@ def _page(
                 f'<td><a href="/admin/erreurs?fingerprint={fingerprint}">{fingerprint}</a></td>'
                 "</tr>"
             )
-        body.append("</tbody></table>")
+        body.append(TABLE_CLOSE)
     else:
         body.append('<p class="muted">Aucune erreur enregistrée.</p>')
-    body.append("</div>")
+    body.append(PANEL_CLOSE)
     body.append(
         '<div class="panel"><h2>Déclencher une erreur de démonstration</h2>'
         '<p class="muted">Chaque lien produit un vrai signal dans error_log.</p>'
@@ -275,8 +295,8 @@ def _rows_table(rows, *, empty: str) -> str:
         return f'<p class="muted">{_e(empty)}</p>'
     parts = [
         "<table><thead><tr><th>Id</th><th>Date</th><th>Niveau</th>"
-        "<th>Composant</th><th>Opération</th><th>Message</th>"
-        "<th>Request id</th><th>Empreinte</th></tr></thead><tbody>"
+        + "<th>Composant</th><th>Opération</th><th>Message</th>"
+        + "<th>Request id</th><th>Empreinte</th></tr></thead><tbody>"
     ]
     for row in rows:
         entry_id = int(row["id"])
@@ -293,7 +313,7 @@ def _rows_table(rows, *, empty: str) -> str:
             f'<td><a href="/admin/erreurs?fingerprint={fingerprint}">{fingerprint}</a></td>'
             "</tr>"
         )
-    parts.append("</tbody></table>")
+    parts.append(TABLE_CLOSE)
     return "".join(parts)
 
 
@@ -312,14 +332,14 @@ def _entry_detail(row) -> str:
         _kv("Statut HTTP", row["http_status"]),
         _kv("Durée (ms)", row["duration_ms"]),
         _kv("Empreinte", row["fingerprint"]),
-        "</tbody></table>",
+        TABLE_CLOSE,
     ]
     if row["sql"]:
-        parts.append("<h3>SQL</h3><pre>" + _e(str(row["sql"])) + "</pre>")
+        parts.append("<h3>SQL</h3><pre>" + _e(str(row["sql"])) + PRE_CLOSE)
     if row["context"]:
-        parts.append("<h3>Contexte</h3><pre>" + _e(str(row["context"])) + "</pre>")
+        parts.append("<h3>Contexte</h3><pre>" + _e(str(row["context"])) + PRE_CLOSE)
     if row["stacktrace"]:
-        parts.append("<h3>Traceback</h3><pre>" + _e(str(row["stacktrace"])) + "</pre>")
+        parts.append("<h3>Traceback</h3><pre>" + _e(str(row["stacktrace"])) + PRE_CLOSE)
     return "".join(parts)
 
 
