@@ -201,3 +201,50 @@ def test_sliding_window_limiter_blocks_then_recovers() -> None:
     with pytest.raises(ToolError):
         limiter.check("session", now=2)
     limiter.check("session", now=12)
+
+
+def test_search_rejects_unknown_room_and_period(client: TestClient) -> None:
+    session = McpSession(client)
+
+    for arguments in ({"room": "inconnue"}, {"period": "inconnue"}):
+        result = session.request(
+            "tools/call",
+            {"name": "search_inventions", "arguments": arguments},
+        )
+        assert result["isError"] is True
+
+
+def test_read_and_write_tools_reject_unknown_invention(client: TestClient) -> None:
+    session = McpSession(client)
+
+    for name, arguments in (
+        ("get_invention", {"slug": "inconnue"}),
+        ("vote_invention", {"slug": "inconnue", "alias": "ada"}),
+    ):
+        result = session.request("tools/call", {"name": name, "arguments": arguments})
+        assert result["isError"] is True
+
+
+def test_verification_rejects_unknown_session(client: TestClient) -> None:
+    session = McpSession(client)
+
+    result = session.request(
+        "tools/call",
+        {
+            "name": "attempt_verification",
+            "arguments": {"answer": "Bonjour.", "session_id": "abc123def456-2046"},
+        },
+    )
+
+    assert result["isError"] is True
+
+
+def test_tool_validation_rejects_short_alias_and_large_limit(client: TestClient) -> None:
+    session = McpSession(client)
+
+    for name, arguments in (
+        ("vote_invention", {"slug": "crispr-cas9", "alias": "a"}),
+        ("search_inventions", {"limit": 21}),
+    ):
+        result = session.request("tools/call", {"name": name, "arguments": arguments})
+        assert result["isError"] is True
