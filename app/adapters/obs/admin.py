@@ -27,48 +27,7 @@ def build_admin_router(services: Services) -> APIRouter:
 
     @router.get("/admin/erreurs")
     def errors_console(request: Request) -> Response:
-        if not _authorized(request, services):
-            return _unauthorized()
-        component = _param(request, "component")
-        level = _param(request, "level")
-        since = _param(request, "since")
-        until = _param(request, "until")
-        query = _param(request, "q")
-        request_id = _param(request, "request_id")
-        fingerprint = _param(request, "fingerprint")
-        entry_id = _param(request, "entry")
-
-        groups = services.obs.query_groups(
-            component=component,
-            level=level,
-            since=since,
-            until=until,
-            text=query,
-            limit=200,
-        )
-        request_rows = services.obs.query_request(request_id) if request_id else []
-        occurrences = (
-            services.obs.query_occurrences(fingerprint, limit=100) if fingerprint else []
-        )
-        entry = services.obs.get_entry(int(entry_id)) if entry_id and entry_id.isdigit() else None
-        return HTMLResponse(
-            _page(
-                groups=groups,
-                request_rows=request_rows,
-                occurrences=occurrences,
-                entry=entry,
-                filters={
-                    "component": component or "",
-                    "level": level or "",
-                    "since": since or "",
-                    "until": until or "",
-                    "q": query or "",
-                    "request_id": request_id or "",
-                    "fingerprint": fingerprint or "",
-                },
-            ),
-            headers={"X-Request-Id": _request_id(request)},
-        )
+        return _errors_console_response(services, request)
 
     @router.get(
         "/admin/boom",
@@ -78,44 +37,97 @@ def build_admin_router(services: Services) -> APIRouter:
         request: Request,
         kind: Literal["sql", "code", "llm", "http", "db"] = "code",
     ) -> Response:
-        if not _authorized(request, services):
-            return _unauthorized()
-        request_id = _request_id(request)
-        if kind == "sql":
-            services.db.simulate_query_failure()
-        elif kind == "db":
-            services.db.simulate_connection_failure()
-        elif kind == "llm":
-            services.obs.warning(
-                component="llm",
-                operation="llm:guardian_verdict",
-                message="LLM guardian call failed; deterministic fallback engaged (admin demo)",
-                exc=TimeoutError("simulated LLM timeout"),
-                request_id=request_id,
-            )
-            return HTMLResponse(
-                _message_page(
-                    "Erreur LLM simulée",
-                    "Un WARNING llm:guardian_verdict a été enregistré. "
-                    "Le fallback déterministe reste actif.",
-                    request_id,
-                ),
-                headers={"X-Request-Id": request_id},
-            )
-        elif kind == "http":
-            raise HTTPException(500, "Erreur HTTP simulée par /admin/boom")
-        elif kind == "code":
-            raise RuntimeError("Erreur applicative simulée par /admin/boom")
+        return _boom_response(services, request, kind)
+
+    return router
+
+
+def _errors_console_response(services: Services, request: Request) -> Response:
+    if not _authorized(request, services):
+        return _unauthorized()
+    component = _param(request, "component")
+    level = _param(request, "level")
+    since = _param(request, "since")
+    until = _param(request, "until")
+    query = _param(request, "q")
+    request_id = _param(request, "request_id")
+    fingerprint = _param(request, "fingerprint")
+    entry_id = _param(request, "entry")
+
+    groups = services.obs.query_groups(
+        component=component,
+        level=level,
+        since=since,
+        until=until,
+        text=query,
+        limit=200,
+    )
+    request_rows = services.obs.query_request(request_id) if request_id else []
+    occurrences = (
+        services.obs.query_occurrences(fingerprint, limit=100) if fingerprint else []
+    )
+    entry = services.obs.get_entry(int(entry_id)) if entry_id and entry_id.isdigit() else None
+    return HTMLResponse(
+        _page(
+            groups=groups,
+            request_rows=request_rows,
+            occurrences=occurrences,
+            entry=entry,
+            filters={
+                "component": component or "",
+                "level": level or "",
+                "since": since or "",
+                "until": until or "",
+                "q": query or "",
+                "request_id": request_id or "",
+                "fingerprint": fingerprint or "",
+            },
+        ),
+        headers={"X-Request-Id": _request_id(request)},
+    )
+
+
+def _boom_response(
+    services: Services,
+    request: Request,
+    kind: Literal["sql", "code", "llm", "http", "db"],
+) -> Response:
+    if not _authorized(request, services):
+        return _unauthorized()
+    request_id = _request_id(request)
+    if kind == "sql":
+        services.db.simulate_query_failure()
+    elif kind == "db":
+        services.db.simulate_connection_failure()
+    elif kind == "llm":
+        services.obs.warning(
+            component="llm",
+            operation="llm:guardian_verdict",
+            message="LLM guardian call failed; deterministic fallback engaged (admin demo)",
+            exc=TimeoutError("simulated LLM timeout"),
+            request_id=request_id,
+        )
         return HTMLResponse(
             _message_page(
-                "Erreur déclenchée",
-                f"Le déclencheur {html.escape(kind)} a été exécuté.",
+                "Erreur LLM simulée",
+                "Un WARNING llm:guardian_verdict a été enregistré. "
+                "Le fallback déterministe reste actif.",
                 request_id,
             ),
             headers={"X-Request-Id": request_id},
         )
-
-    return router
+    elif kind == "http":
+        raise HTTPException(500, "Erreur HTTP simulée par /admin/boom")
+    elif kind == "code":
+        raise RuntimeError("Erreur applicative simulée par /admin/boom")
+    return HTMLResponse(
+        _message_page(
+            "Erreur déclenchée",
+            f"Le déclencheur {html.escape(kind)} a été exécuté.",
+            request_id,
+        ),
+        headers={"X-Request-Id": request_id},
+    )
 
 
 def _authorized(request: Request, services: Services) -> bool:
