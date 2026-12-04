@@ -14,18 +14,18 @@ const AIM_RANGE = 14;
 /** Materials shared by every space, created once per mount. */
 function sharedMaterials() {
   const tex = {
-    plaster: surface({ base: '#ece6dc', grain: 10, seed: 1 }),
-    ceiling: surface({ base: '#f4f1ea', grain: 6, seed: 2 }),
+    plaster: surface({ base: '#ddd5c7', grain: 12, seed: 1 }),
+    ceiling: surface({ base: '#ebe6dd', grain: 6, seed: 2 }),
     stone: surface({ base: '#d8d2c8', veins: 'rgba(120,110,100,0.25)', veinCount: 18, grain: 12, seed: 3 }),
     floor: parquet(4),
   };
   const mats = {
     plaster: new THREE.MeshStandardMaterial({ map: tex.plaster, roughness: 0.95 }),
     ceiling: new THREE.MeshStandardMaterial({ map: tex.ceiling, roughness: 1 }),
-    trim: new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.55 }),
+    trim: new THREE.MeshStandardMaterial({ color: 0xc9c0b0, roughness: 0.55 }),
     floor: new THREE.MeshStandardMaterial({ map: tex.floor, roughness: 0.55 }),
     stone: new THREE.MeshStandardMaterial({ map: tex.stone, roughness: 0.3 }),
-    skylight: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfaf6ee, emissiveIntensity: 1.6 }),
+    skylight: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfaf6ee, emissiveIntensity: 0.9 }),
     gilt: new THREE.MeshStandardMaterial({ color: 0xb89a5e, roughness: 0.35, metalness: 0.7 }),
     wood: new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 0.6 }),
   };
@@ -55,9 +55,9 @@ function lighting(renderer, scene) {
   const env = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
   scene.environment = env;
   scene.background = new THREE.Color(0xe9e4da);
-  const sky = new THREE.DirectionalLight(0xfff4e2, 1.6);
+  const sky = new THREE.DirectionalLight(0xffefd6, 1.3);
   sky.position.set(-3, 10, 4);
-  scene.add(new THREE.HemisphereLight(0xf5f1ea, 0x8a6f52, 0.9), sky);
+  scene.add(new THREE.HemisphereLight(0xf5f1ea, 0x6f5640, 0.6), sky);
   return () => { env.dispose(); pmrem.dispose(); };
 }
 
@@ -73,7 +73,7 @@ export function mountMuseum(host, { onActivate }) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_PIXEL_RATIO));
   // ACES avoids burnt whites on the bright plaster under the skylight.
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.82;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 120);
