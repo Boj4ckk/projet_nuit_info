@@ -88,17 +88,7 @@ def build_mcp_server(services: Services) -> FastMCP:
         limit: Annotated[int, Field(ge=1, le=20)] = 8,
         ctx: Context | None = None,
     ) -> dict[str, object]:
-        _limit(ctx, limiter)
-        try:
-            matches = services.museum_service.search(query, period=period, room=room)
-        except (RoomNotFound, PeriodNotFound) as exc:
-            raise ToolError(f"Filtre inconnu : {exc.args[0]}") from exc
-        selected = matches[:limit]
-        return {
-            "query": query,
-            "count": len(matches),
-            "inventions": [_invention_summary(item, services.museum) for item in selected],
-        }
+        return _search_inventions_tool(services, limiter, ctx, query, room, period, limit)
 
     @mcp.tool(
         name="get_invention",
@@ -112,14 +102,7 @@ def build_mcp_server(services: Services) -> FastMCP:
         slug: Annotated[str, Field(min_length=1, max_length=80, pattern=r"^[a-z0-9-]+$")],
         ctx: Context | None = None,
     ) -> dict[str, object]:
-        _limit(ctx, limiter)
-        try:
-            invention = services.museum_service.get_invention(slug)
-        except InventionNotFound as exc:
-            raise ToolError(f"Invention inconnue : {slug}") from exc
-        return _invention_detail(
-            invention, services.museum, services.museum_service.vote_count(slug)
-        )
+        return _get_invention_tool(services, limiter, ctx, slug)
 
     @mcp.tool(
         name="vote_invention",
@@ -140,14 +123,7 @@ def build_mcp_server(services: Services) -> FastMCP:
         alias: Annotated[str | None, Field(min_length=2, max_length=40)] = None,
         ctx: Context | None = None,
     ) -> dict[str, object]:
-        _limit(ctx, limiter)
-        try:
-            voted_slug, votes = services.museum_service.vote(slug, alias)
-        except InventionNotFound as exc:
-            raise ToolError(f"Invention inconnue : {slug}") from exc
-        except RegistryError as exc:
-            raise ToolError(f"Alias invalide : {exc.args[0]}") from exc
-        return {"slug": voted_slug, "votes": votes, "alias": alias}
+        return _vote_invention_tool(services, limiter, ctx, slug, alias)
 
     @mcp.tool(
         name="attempt_verification",
@@ -172,16 +148,7 @@ def build_mcp_server(services: Services) -> FastMCP:
         ] = None,
         ctx: Context | None = None,
     ) -> dict[str, object]:
-        _limit(ctx, limiter)
-        try:
-            session = services.guardian_service.start() if session_id is None else None
-            active_id = session.session_id if session is not None else session_id
-            if active_id is None:
-                raise ToolError("session_id manquant.")
-            turn = services.guardian_service.answer(active_id, answer)
-        except GuardianError as exc:
-            raise ToolError(f"Interrogatoire impossible : {exc.args[0]}") from exc
-        return _guardian_payload(turn.session, turn.reply, turn.question)
+        return _attempt_verification_tool(services, limiter, ctx, answer, session_id)
 
     @mcp.tool(
         name="get_registry",
@@ -192,23 +159,105 @@ def build_mcp_server(services: Services) -> FastMCP:
         annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False),
     )
     def get_registry(ctx: Context | None = None) -> dict[str, object]:
-        _limit(ctx, limiter)
-        summary = services.museum_service.registry()
-        return {
-            "humans": summary.humans,
-            "machines": summary.machines,
-            "entries": [
-                {
-                    "alias": entry.alias,
-                    "verdict": entry.verdict.value,
-                    "confidence": entry.confidence,
-                    "at": entry.at,
-                }
-                for entry in summary.entries[:10]
-            ],
-        }
+        return _get_registry_tool(services, limiter, ctx)
 
     return mcp
+
+
+def _search_inventions_tool(
+    services: Services,
+    limiter: SlidingWindowLimiter,
+    ctx: Context | None,
+    query: str,
+    room: str | None,
+    period: str | None,
+    limit: int,
+) -> dict[str, object]:
+    _limit(ctx, limiter)
+    try:
+        matches = services.museum_service.search(query, period=period, room=room)
+    except (RoomNotFound, PeriodNotFound) as exc:
+        raise ToolError(f"Filtre inconnu : {exc.args[0]}") from exc
+    selected = matches[:limit]
+    return {
+        "query": query,
+        "count": len(matches),
+        "inventions": [_invention_summary(item, services.museum) for item in selected],
+    }
+
+
+def _get_invention_tool(
+    services: Services,
+    limiter: SlidingWindowLimiter,
+    ctx: Context | None,
+    slug: str,
+) -> dict[str, object]:
+    _limit(ctx, limiter)
+    try:
+        invention = services.museum_service.get_invention(slug)
+    except InventionNotFound as exc:
+        raise ToolError(f"Invention inconnue : {slug}") from exc
+    return _invention_detail(
+        invention, services.museum, services.museum_service.vote_count(slug)
+    )
+
+
+def _vote_invention_tool(
+    services: Services,
+    limiter: SlidingWindowLimiter,
+    ctx: Context | None,
+    slug: str,
+    alias: str | None,
+) -> dict[str, object]:
+    _limit(ctx, limiter)
+    try:
+        voted_slug, votes = services.museum_service.vote(slug, alias)
+    except InventionNotFound as exc:
+        raise ToolError(f"Invention inconnue : {slug}") from exc
+    except RegistryError as exc:
+        raise ToolError(f"Alias invalide : {exc.args[0]}") from exc
+    return {"slug": voted_slug, "votes": votes, "alias": alias}
+
+
+def _attempt_verification_tool(
+    services: Services,
+    limiter: SlidingWindowLimiter,
+    ctx: Context | None,
+    answer: str,
+    session_id: str | None,
+) -> dict[str, object]:
+    _limit(ctx, limiter)
+    try:
+        session = services.guardian_service.start() if session_id is None else None
+        active_id = session.session_id if session is not None else session_id
+        if active_id is None:
+            raise ToolError("session_id manquant.")
+        turn = services.guardian_service.answer(active_id, answer)
+    except GuardianError as exc:
+        raise ToolError(f"Interrogatoire impossible : {exc.args[0]}") from exc
+    return _guardian_payload(turn.session, turn.reply, turn.question)
+
+
+def _get_registry_tool(
+    services: Services,
+    limiter: SlidingWindowLimiter,
+    ctx: Context | None,
+) -> dict[str, object]:
+    _limit(ctx, limiter)
+    summary = services.museum_service.registry()
+    return {
+        "humans": summary.humans,
+        "machines": summary.machines,
+        "entries": [
+            {
+                "alias": entry.alias,
+                "verdict": entry.verdict.value,
+                "confidence": entry.confidence,
+                "at": entry.at,
+            }
+            for entry in summary.entries[:10]
+        ],
+    }
 
 
 def _limit(ctx: Context | None, limiter: SlidingWindowLimiter) -> None:
