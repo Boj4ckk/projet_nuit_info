@@ -264,23 +264,30 @@ def render_verification(
     if reply:
         parts.append(f'<p class="tagline">{html.escape(reply)}</p>')
     if session.status == "active":
-        parts.append(
-            f'<p><span class="badge">Question {session.step + 1}/{session.total}</span></p>'
-        )
-        parts.append(f'<p>{html.escape(session.question or "")}</p>')
-        parts.append(
-            f'<form method="post" action="/verification/{html.escape(session.session_id)}">'
-            '<textarea name="r" maxlength="2000" required rows="4" '
-            'style="width:100%;padding:1rem;border-radius:12px;'
-            'border:1px solid var(--line);background:#05080d;color:var(--ink)"></textarea>'
-            '<p><button type="submit">Répondre au gardien</button></p>'
-            "</form>"
+        parts.extend(
+            (
+                f'<p><span class="badge">Question {session.step + 1}/{session.total}</span></p>',
+                f'<p>{html.escape(session.question or "")}</p>',
+                (
+                    f'<form method="post" action="/verification/'
+                    f'{html.escape(session.session_id)}">'
+                    '<textarea name="r" maxlength="2000" required rows="4" '
+                    'style="width:100%;padding:1rem;border-radius:12px;'
+                    'border:1px solid var(--line);background:#05080d;color:var(--ink)"></textarea>'
+                    '<p><button type="submit">Répondre au gardien</button></p>'
+                    "</form>"
+                ),
+            )
         )
     elif session.status == "completed" and session.verdict is not None:
         verdict = session.verdict
-        parts.append(f"<h2>Verdict : {html.escape(VERDICT_LABELS[verdict.label.value])}</h2>")
-        parts.append(f"<p>Confiance : {int(verdict.confidence * 100)} %</p>")
-        parts.append(f"<p>{html.escape(verdict.reasoning)}</p>")
+        parts.extend(
+            (
+                f"<h2>Verdict : {html.escape(VERDICT_LABELS[verdict.label.value])}</h2>",
+                f"<p>Confiance : {int(verdict.confidence * 100)} %</p>",
+                f"<p>{html.escape(verdict.reasoning)}</p>",
+            )
+        )
         rows = "".join(
             f"<tr><td>{html.escape(signal.name)}</td>"
             f"<td>{signal.weight:+.2f}</td>"
