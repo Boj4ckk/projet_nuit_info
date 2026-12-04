@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Musée des Réussites de l'Humanité</title>
   <link rel="stylesheet" href="css/style.css">
+  <!-- Pinned after checking the CDN: an unresolved version fails silently with a black canvas. -->
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"
+  } }
+  </script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
