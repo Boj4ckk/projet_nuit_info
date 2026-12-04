@@ -89,53 +89,69 @@ def wrap(text: str, width: int = TERMINAL_WIDTH) -> list[str]:
     """Wrap text to a visible width while preserving ANSI sequences."""
     if width < 1:
         raise ValueError("wrap width must be positive")
-    lines: list[str] = []
-    current: list[str] = []
-    current_width = 0
-    last_space: int | None = None
-
-    def flush() -> None:
-        nonlocal current, current_width, last_space
-        lines.append(_finish_line("".join(current)))
-        current = []
-        current_width = 0
-        last_space = None
-
+    buffer = _LineBuffer(width)
     for is_ansi, token in _iter_tokens(text):
         if is_ansi:
-            current.append(token)
-            continue
-        if token == "\n":
-            flush()
-            continue
-        if token == " ":
-            if current_width == 0:
-                continue
-            current.append(token)
-            current_width += 1
-            last_space = len(current) - 1
-            if current_width > width:
-                _split_at_space(lines, current, last_space)
-                current = _remainder(current, last_space)
-                current_width = _visible_width(_strip_ansi("".join(current)))
-                last_space = None
-            continue
+            buffer.current.append(token)
+        elif token == "\n":
+            buffer.flush()
+        elif token == " ":
+            buffer.push_space()
+        else:
+            buffer.push_token(token)
+    if buffer.current or not buffer.lines:
+        buffer.flush()
+    return list(buffer.lines)
+
+
+class _LineBuffer:
+    """Mutable wrapping state for a single visible line."""
+
+    __slots__ = ("current", "current_width", "last_space", "lines", "width")
+
+    def __init__(self, width: int) -> None:
+        self.width = width
+        self.lines: list[str] = []
+        self.current: list[str] = []
+        self.current_width = 0
+        self.last_space: int | None = None
+
+    def flush(self) -> None:
+        self.lines.append(_finish_line("".join(self.current)))
+        self.current = []
+        self.current_width = 0
+        self.last_space = None
+
+    def push_space(self) -> None:
+        if self.current_width == 0:
+            return
+        self.current.append(" ")
+        self.current_width += 1
+        self.last_space = len(self.current) - 1
+        if self.current_width <= self.width:
+            return
+        _split_at_space(self.lines, self.current, self.last_space)
+        self.current = _remainder(self.current, self.last_space)
+        self.current_width = _visible_width(_strip_ansi("".join(self.current)))
+        self.last_space = None
+
+    def push_token(self, token: str) -> None:
         token_width = _char_width(token)
-        if current_width + token_width > width and current_width > 0:
-            if last_space is not None:
-                head = current[:last_space]
-                tail = current[last_space + 1 :]
-                lines.append(_finish_line("".join(head)))
-                current = tail
-                current_width = _visible_width(_strip_ansi("".join(current)))
-                last_space = None
-            else:
-                flush()
-        current.append(token)
-        current_width += token_width
-    if current or not lines:
-        flush()
-    return list(lines)
+        if self.current_width + token_width > self.width and self.current_width > 0:
+            self._break_line()
+        self.current.append(token)
+        self.current_width += token_width
+
+    def _break_line(self) -> None:
+        if self.last_space is None:
+            self.flush()
+            return
+        head = self.current[: self.last_space]
+        tail = self.current[self.last_space + 1 :]
+        self.lines.append(_finish_line("".join(head)))
+        self.current = tail
+        self.current_width = _visible_width(_strip_ansi("".join(self.current)))
+        self.last_space = None
 
 
 def _split_at_space(lines: list[str], current: list[str], index: int) -> None:
