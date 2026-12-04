@@ -4,28 +4,32 @@ from pathlib import Path
 
 import pytest
 from app.config import Settings
+from app.domain.museum import MuseumDataError
 from app.main import create_app
 from fastapi.testclient import TestClient
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "museum.json"
 
 
+def make_settings(tmp_path: Path, **overrides: object) -> Settings:
+    values: dict[str, object] = {
+        "llm_api_key": None,
+        "llm_base_url": "https://api.deepseek.com/v1",
+        "llm_model": "deepseek-chat",
+        "admin_user": "admin",
+        "admin_password": "test-password",
+        "db_path": str(tmp_path / "museum.db"),
+        "web_dir": tmp_path / "web",
+        "museum_path": DATA_PATH,
+        "environment": "test",
+    }
+    values.update(overrides)
+    return Settings(**values)  # type: ignore[arg-type]
+
+
 @pytest.fixture
 def client(tmp_path: Path) -> TestClient:
-    web_dir = tmp_path / "web"
-    web_dir.mkdir()
-    settings = Settings(
-        llm_api_key=None,
-        llm_base_url="https://api.deepseek.com/v1",
-        llm_model="deepseek-chat",
-        admin_user="admin",
-        admin_password="test-password",
-        db_path=str(tmp_path / "museum.db"),
-        web_dir=web_dir,
-        museum_path=DATA_PATH,
-        environment="test",
-    )
-    return TestClient(create_app(settings))
+    return TestClient(create_app(make_settings(tmp_path)))
 
 
 def test_unknown_room_is_a_json_404(client: TestClient) -> None:
@@ -110,3 +114,34 @@ def test_invention_detail_contract_uses_camel_case(client: TestClient) -> None:
         "impact",
         "votes",
     }
+
+
+def test_create_app_refuses_invalid_dataset(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path, museum_path=tmp_path / "absent.json")
+
+    with pytest.raises(MuseumDataError):
+        create_app(settings)
+
+
+def test_root_serves_index_when_present(tmp_path: Path) -> None:
+    web_dir = tmp_path / "web"
+    web_dir.mkdir()
+    (web_dir / "index.html").write_text("<h1>musee</h1>", encoding="utf-8")
+    client = TestClient(create_app(make_settings(tmp_path, web_dir=web_dir)))
+
+    response = client.get("/", headers={"Accept": "text/html"})
+
+    assert response.status_code == 200
+    assert "musee" in response.text
+
+
+def test_lazy_app_attribute(monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.main as main_module
+
+    sentinel = object()
+    monkeypatch.setattr(main_module, "create_app", lambda: sentinel)
+
+    assert main_module.__getattr__("app") is sentinel
+    monkeypatch.delitem(main_module.__dict__, "app", raising=False)
+    with pytest.raises(AttributeError):
+        main_module.__getattr__("unknown")
