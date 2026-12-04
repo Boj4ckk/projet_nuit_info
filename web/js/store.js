@@ -27,5 +27,29 @@ export function visitorAlias() {
   return alias;
 }
 
+const VOTED_KEY = 'musee.voted';
+
+const readVoted = () => new Set(JSON.parse(localStorage.getItem(VOTED_KEY) ?? '[]'));
+
+/** UI hint only: the backend is the source of truth and already ignores repeat votes per alias. */
+export const hasVoted = (slug) => readVoted().has(slug);
+
+/** @param {string} slug */
+export function markVoted(slug) {
+  const voted = readVoted().add(slug);
+  localStorage.setItem(VOTED_KEY, JSON.stringify([...voted]));
+}
+
+/**
+ * @template T
+ * @param {T[]} list
+ * @param {(item: T) => boolean} isCurrent
+ * @returns {{prev?: T, next?: T}}
+ */
+export function neighbours(list, isCurrent) {
+  const i = list.findIndex(isCurrent);
+  return i < 0 ? {} : { prev: list[i - 1], next: list[i + 1] };
+}
+
 /** @param {Array<{id: string}>} periods @param {string} id */
 export const periodById = (periods, id) => periods.find((p) => p.id === id);
