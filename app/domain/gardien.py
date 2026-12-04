@@ -8,7 +8,7 @@ import random
 import re
 import unicodedata
 from dataclasses import dataclass, replace
-from typing import Literal
+from typing import Literal, cast
 
 from app.domain.registre import VerdictLabel, clamp_confidence
 
@@ -391,15 +391,18 @@ def record_answer(session: GuardianSession, answer: str, now: str) -> GuardianSe
         raise GuardianAnswerError("answer must not be empty")
     if len(cleaned) > ANSWER_MAX_LENGTH:
         raise GuardianAnswerError(f"answer must be at most {ANSWER_MAX_LENGTH} characters")
-    updated: GuardianSession = replace(
-        session,
-        step=session.step + 1,
-        answers=(*session.answers, cleaned),
-        updated_at=now,
+    updated = cast(
+        GuardianSession,
+        replace(
+            session,
+            step=session.step + 1,
+            answers=(*session.answers, cleaned),
+            updated_at=now,
+        ),
     )
     if updated.step >= updated.total:
         verdict = decide_verdict(updated)
-        return replace(updated, status="completed", verdict=verdict)
+        return cast(GuardianSession, replace(updated, status="completed", verdict=verdict))
     return updated
 
 
@@ -407,8 +410,7 @@ def abandon_session(session: GuardianSession, now: str) -> GuardianSession:
     """Close an active interrogation without a verdict."""
     if session.status != "active":
         return session
-    abandoned: GuardianSession = replace(session, status="abandoned", updated_at=now)
-    return abandoned
+    return cast(GuardianSession, replace(session, status="abandoned", updated_at=now))
 
 
 def submit_answer(

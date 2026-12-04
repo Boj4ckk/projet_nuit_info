@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, replace
+from typing import cast
 from uuid import uuid4
 
 from app.adapters.db import Database
@@ -131,7 +132,7 @@ class GuardianService:
         timestamp = now or utc_now()
         session = self.get(session_id)
         current_question = session.question or ""
-        updated: GuardianSession = record_answer(session, answer, timestamp)
+        updated = record_answer(session, answer, timestamp)
         final = updated.status == "completed"
         result = None
         if self.llm is not None:
@@ -150,7 +151,7 @@ class GuardianService:
                 llm_reasoning=result.reasoning if result else None,
                 llm_confidence=result.confidence if result else None,
             )
-            updated = replace(updated, verdict=verdict)
+            updated = cast(GuardianSession, replace(updated, verdict=verdict))
             self._save(updated)
             self._record_registry(updated, timestamp)
         else:
