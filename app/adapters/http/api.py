@@ -34,6 +34,7 @@ from app.domain.gardien import (
     GuardianSession,
     GuardianSessionClosed,
     GuardianSessionNotFound,
+    GuardianTurn,
     GuardianVerdict,
 )
 from app.domain.museum import Invention, InventionNotFound, Museum, Room, RoomNotFound
@@ -50,18 +51,11 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
 
     @router.get("/rooms/{slug}")
     def get_room_endpoint(slug: str) -> RoomDetailOut:
-        try:
-            room = service.get_room(slug)
-        except RoomNotFound as exc:
-            raise ApiError(404, "room_not_found", _detail(exc)) from exc
-        return _room_out(service, room)
+        return _room_out(service, _room_detail(service, slug))
 
     @router.get("/inventions/{slug}")
     def get_invention_endpoint(slug: str) -> InventionDetailOut:
-        try:
-            invention = service.get_invention(slug)
-        except InventionNotFound as exc:
-            raise ApiError(404, "invention_not_found", _detail(exc)) from exc
+        invention = _invention_detail(service, slug)
         return _invention_out(invention, service.db.vote_count(slug))
 
     @router.get("/registry")
@@ -73,12 +67,7 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
         slug: str, payload: Annotated[VoteIn | None, Body()] = None
     ) -> VoteOut:
         alias = payload.alias if payload is not None else None
-        try:
-            voted_slug, votes = service.vote(slug, alias)
-        except InventionNotFound as exc:
-            raise ApiError(404, "invention_not_found", _detail(exc)) from exc
-        except RegistryError as exc:
-            raise ApiError(400, "invalid_alias", _detail(exc)) from exc
+        voted_slug, votes = _vote(service, slug, alias)
         return VoteOut(slug=voted_slug, votes=votes)
 
     @router.post("/guardian/sessions")
@@ -87,10 +76,7 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
 
     @router.get("/guardian/sessions/{session_id}")
     def get_guardian_endpoint(session_id: str) -> GuardianStateOut:
-        try:
-            session = guardian.get(session_id)
-        except GuardianSessionNotFound as exc:
-            raise _guardian_api_error(exc) from exc
+        session = _guardian_get(guardian, session_id)
         return GuardianStateOut(
             session_id=session.session_id,
             step=_step(session),
@@ -106,10 +92,7 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
     def answer_guardian_endpoint(
         session_id: str, payload: GuardianAnswerIn
     ) -> GuardianAnswerOut:
-        try:
-            turn = guardian.answer(session_id, payload.answer)
-        except GuardianError as exc:
-            raise _guardian_api_error(exc) from exc
+        turn = _guardian_answer(guardian, session_id, payload.answer)
         return GuardianAnswerOut(
             reply=turn.reply,
             step=_step(turn.session),
@@ -122,13 +105,58 @@ def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRo
         "/guardian/sessions/{session_id}/abandon",
     )
     def abandon_guardian_endpoint(session_id: str) -> AbandonOut:
-        try:
-            guardian.abandon(session_id)
-        except GuardianSessionNotFound as exc:
-            raise _guardian_api_error(exc) from exc
+        _guardian_abandon(guardian, session_id)
         return AbandonOut()
 
     return router
+
+
+def _room_detail(service: MuseumService, slug: str) -> Room:
+    try:
+        return service.get_room(slug)
+    except RoomNotFound as exc:
+        raise ApiError(404, "room_not_found", _detail(exc)) from exc
+
+
+def _invention_detail(service: MuseumService, slug: str) -> Invention:
+    try:
+        return service.get_invention(slug)
+    except InventionNotFound as exc:
+        raise ApiError(404, "invention_not_found", _detail(exc)) from exc
+
+
+def _vote(service: MuseumService, slug: str, alias: str | None) -> tuple[str, int]:
+    try:
+        return service.vote(slug, alias)
+    except InventionNotFound as exc:
+        raise ApiError(404, "invention_not_found", _detail(exc)) from exc
+    except RegistryError as exc:
+        raise ApiError(400, "invalid_alias", _detail(exc)) from exc
+
+
+def _guardian_get(guardian: GuardianService, session_id: str) -> GuardianSession:
+    try:
+        return guardian.get(session_id)
+    except GuardianSessionNotFound as exc:
+        raise _guardian_api_error(exc) from exc
+
+
+def _guardian_answer(
+    guardian: GuardianService,
+    session_id: str,
+    answer: str,
+) -> GuardianTurn:
+    try:
+        return guardian.answer(session_id, answer)
+    except GuardianError as exc:
+        raise _guardian_api_error(exc) from exc
+
+
+def _guardian_abandon(guardian: GuardianService, session_id: str) -> None:
+    try:
+        guardian.abandon(session_id)
+    except GuardianSessionNotFound as exc:
+        raise _guardian_api_error(exc) from exc
 
 
 def _detail(exc: BaseException) -> str:
