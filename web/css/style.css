@@ -113,6 +113,62 @@ section + section { margin-top: 3.5rem; }
 
 .state { padding: 4rem 0; text-align: center; }
 
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Breadcrumb */
+.crumbs ol { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 0 0 2rem; font-size: .9rem; color: var(--muted); }
+.crumbs li + li::before { content: "›"; margin-right: .4rem; color: var(--rule); }
+.crumbs a { color: var(--muted); }
+.crumbs a:hover { color: var(--text); }
+
+/* Room: a corridor walked from 2006 to 2046 */
+.room-head { max-width: 44rem; padding-bottom: 2rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--rule); }
+.room-head .glyph { display: block; font-size: 2.4rem; }
+.tagline { font-style: italic; color: var(--text); }
+.room-head .tagline { font-family: var(--serif); font-size: 1.3rem; }
+.lede { color: var(--muted); font-size: 1.15rem; }
+
+.timeline { display: grid; gap: 2.5rem; }
+.tl-period { display: grid; grid-template-columns: 12rem 1fr; gap: 2rem; }
+.tl-period > header { position: sticky; top: 1rem; align-self: start; }
+.tl-period > header h3 { font-size: 1.5rem; }
+@media (max-width: 44rem) {
+  .tl-period { grid-template-columns: 1fr; gap: .75rem; }
+  .tl-period > header { position: static; }
+}
+.tl-list { list-style: none; margin: 0; padding: 0 0 0 1.5rem; border-left: 2px solid var(--rule); display: grid; gap: 1.25rem; }
+.tl-item { position: relative; display: grid; grid-template-columns: 4rem 1fr; gap: 1rem; align-items: baseline; }
+.tl-item::before {
+  content: ""; position: absolute; left: calc(-1.5rem - 6px); top: .55em;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--ink);
+}
+.tl-year { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+.tl-item h4 { font: 600 1.15rem/1.3 var(--serif); margin: 0 0 .25rem; }
+.tl-item h4 a { color: var(--text); text-decoration: none; }
+.tl-item h4 a:hover { color: var(--gold); text-decoration: underline; }
+.tl-item p { margin: 0; color: var(--muted); }
+
+/* Invention sheet */
+.invention { max-width: 46rem; }
+.inv-head { border-left: 4px solid var(--accent, var(--gold)); padding-left: 1.25rem; margin-bottom: 2.5rem; }
+.inv-year { font: 600 1rem var(--sans); letter-spacing: .15em; color: var(--gold); margin-bottom: .25rem; }
+.inv-meta { color: var(--muted); }
+.inv-body section { margin-top: 0; margin-bottom: 2rem; }
+.inv-body h2 { font-size: 1.15rem; text-transform: uppercase; letter-spacing: .12em; font-family: var(--sans); color: var(--muted); }
+.inv-body p { font-size: 1.15rem; line-height: 1.75; }
+
+.vote { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 1.5rem; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--rule); }
+.vote-count { margin: 0; color: var(--muted); }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.pager a { display: flex; flex-direction: column; gap: .2rem; padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--rule); color: var(--text); text-decoration: none; font-family: var(--serif); }
+.pager a:hover { border-color: var(--accent, var(--gold)); background: var(--panel-2); }
+.pager a span { font: .8rem var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pager a span::before { content: "← "; }
+.pager a[rel="next"] { text-align: right; }
+.pager a[rel="next"] span::before { content: ""; }
+.pager a[rel="next"] span::after { content: " →"; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

@@ -1,14 +1,34 @@
 import { installErrorCapture } from './errors.js';
 import { parseRoute } from './router.js';
-import { museum } from './store.js';
+import { museum, visitorAlias, hasVoted, markVoted } from './store.js';
 import { el } from './html/dom.js';
 import { renderMuseum } from './html/museum-view.js';
+import { renderRoom } from './html/room-view.js';
+import { renderInvention } from './html/invention-view.js';
+import { getRoom, getInvention, vote } from './api.js';
+
+/** @param {string} slug */
+async function castVote(slug) {
+  const res = await vote(slug, visitorAlias());
+  markVoted(slug);
+  return res;
+}
 
 /** Each view resolves to a DOM node and a document title; errors bubble to render(). */
 const VIEWS = {
   museum: async () => {
     const m = await museum();
     return { node: renderMuseum(m), title: m.title };
+  },
+  room: async ({ slug }) => {
+    const [m, room] = await Promise.all([museum(), getRoom(slug)]);
+    return { node: renderRoom(room, m), title: room.name };
+  },
+  invention: async ({ slug }) => {
+    const [m, inv] = await Promise.all([museum(), getInvention(slug)]);
+    const room = await getRoom(inv.roomSlug);
+    const voting = { alreadyVoted: hasVoted(slug), onVote: castVote };
+    return { node: renderInvention(inv, m, room, voting), title: inv.name };
   },
 };
 
