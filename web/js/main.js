@@ -5,7 +5,8 @@ import { el } from './html/dom.js';
 import { renderMuseum } from './html/museum-view.js';
 import { renderRoom } from './html/room-view.js';
 import { renderInvention } from './html/invention-view.js';
-import { getRoom, getInvention, vote } from './api.js';
+import { renderRegistry } from './html/registry-view.js';
+import { getRoom, getInvention, getRegistry, vote } from './api.js';
 
 /** @param {string} slug */
 async function castVote(slug) {
@@ -30,6 +31,7 @@ const VIEWS = {
     const voting = { alreadyVoted: hasVoted(slug), onVote: castVote };
     return { node: renderInvention(inv, m, room, voting), title: inv.name };
   },
+  registry: async () => ({ node: renderRegistry(await getRegistry()), title: 'Registre' }),
 };
 
 const notFound = () => ({

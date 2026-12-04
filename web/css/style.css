@@ -160,6 +160,35 @@ section + section { margin-top: 3.5rem; }
 .vote { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 1.5rem; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--rule); }
 .vote-count { margin: 0; color: var(--muted); }
 
+/* Verdict colours: always paired with a text label, never the only carrier of meaning. */
+:root { --human: #7dd3a8; --machine: #f29b9b; --uncertain: #e0bf74; }
+
+.page-head { max-width: 44rem; margin-bottom: 2rem; }
+
+/* Registry */
+.tallies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+.tally { display: flex; flex-direction: column; padding: 1.25rem; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--rule); border-top: 3px solid var(--tone, var(--rule)); color: var(--muted); }
+.tally.human { --tone: var(--human); }
+.tally.machine { --tone: var(--machine); }
+.tally-n { font: 600 2.4rem/1.1 var(--serif); color: var(--text); font-variant-numeric: tabular-nums; }
+
+.entries { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+.entries th, .entries td { text-align: left; padding: .75rem .75rem; border-bottom: 1px solid var(--rule); }
+.entries thead th { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.entries tbody th { font-weight: 500; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .95rem; }
+.entries td.num { font-variant-numeric: tabular-nums; }
+.entries td { color: var(--muted); }
+@media (max-width: 40rem) {
+  .entries thead { display: none; }
+  .entries tr { display: grid; grid-template-columns: 1fr auto; padding: .5rem 0; border-bottom: 1px solid var(--rule); }
+  .entries th, .entries td { border: 0; padding: .2rem 0; }
+}
+.verdict-tag { display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: .85rem; font-weight: 600; border: 1px solid currentColor; }
+.verdict-tag.human { color: var(--human); }
+.verdict-tag.machine { color: var(--machine); }
+.verdict-tag.uncertain { color: var(--uncertain); }
+.empty { padding: 2rem; text-align: center; color: var(--muted); border: 1px dashed var(--rule); border-radius: var(--radius); }
+
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
 .pager a { display: flex; flex-direction: column; gap: .2rem; padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--rule); color: var(--text); text-decoration: none; font-family: var(--serif); }
 .pager a:hover { border-color: var(--accent, var(--gold)); background: var(--panel-2); }
