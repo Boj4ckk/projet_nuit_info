@@ -45,6 +45,10 @@ INSERT_VOTE_SQL = (
     "INSERT OR IGNORE INTO votes (invention_slug, alias, created_at) VALUES (?, ?, ?)"
 )
 COUNT_VOTES_SQL = "SELECT COUNT(*) AS votes FROM votes WHERE invention_slug = ?"
+TOP_VOTES_SQL = (
+    "SELECT invention_slug, COUNT(*) AS votes FROM votes "
+    "GROUP BY invention_slug ORDER BY votes DESC, invention_slug ASC LIMIT ?"
+)
 INSERT_REGISTRY_SQL = (
     "INSERT INTO registry (alias, verdict, confidence, at, request_id) "
     "VALUES (?, ?, ?, ?, ?)"
@@ -166,6 +170,10 @@ class Database:
         """Return the tally for one invention."""
         rows = self.execute("sqlite:count_votes", COUNT_VOTES_SQL, (invention_slug,))
         return int(rows[0]["votes"]) if rows else 0
+
+    def top_voted(self, limit: int = 5) -> list[sqlite3.Row]:
+        """Return the most voted inventions for the terminal registry screen."""
+        return self.execute("sqlite:top_votes", TOP_VOTES_SQL, (limit,))
 
     def add_registry_entry(
         self,

@@ -8,6 +8,13 @@ from fastapi import APIRouter, Body
 
 from app.adapters.http.errors import ApiError
 from app.adapters.http.schemas import (
+    AbandonOut,
+    GuardianAnswerIn,
+    GuardianAnswerOut,
+    GuardianSessionOut,
+    GuardianSignalOut,
+    GuardianStateOut,
+    GuardianVerdictOut,
     InventionDetailOut,
     InventionSummaryOut,
     MuseumOut,
@@ -20,13 +27,21 @@ from app.adapters.http.schemas import (
     VoteIn,
     VoteOut,
 )
-from app.adapters.services import MuseumService
+from app.adapters.services import GuardianService, MuseumService
+from app.domain.gardien import (
+    GuardianAnswerError,
+    GuardianError,
+    GuardianSession,
+    GuardianSessionClosed,
+    GuardianSessionNotFound,
+    GuardianVerdict,
+)
 from app.domain.museum import Invention, InventionNotFound, Museum, Room, RoomNotFound
 from app.domain.registre import RegistryError, RegistrySummary
 
 
-def build_api_router(service: MuseumService) -> APIRouter:
-    """Build the JSON router around a museum service."""
+def build_api_router(service: MuseumService, guardian: GuardianService) -> APIRouter:
+    """Build the JSON router around museum and guardian services."""
     router = APIRouter(prefix="/api", tags=["museum"])
 
     @router.get("/museum", response_model=MuseumOut)
@@ -66,11 +81,97 @@ def build_api_router(service: MuseumService) -> APIRouter:
             raise ApiError(400, "invalid_alias", _detail(exc)) from exc
         return VoteOut(slug=voted_slug, votes=votes)
 
+    @router.post("/guardian/sessions", response_model=GuardianSessionOut)
+    def start_guardian_endpoint() -> GuardianSessionOut:
+        return _guardian_session_out(guardian.start())
+
+    @router.get("/guardian/sessions/{session_id}", response_model=GuardianStateOut)
+    def get_guardian_endpoint(session_id: str) -> GuardianStateOut:
+        try:
+            session = guardian.get(session_id)
+        except GuardianSessionNotFound as exc:
+            raise _guardian_api_error(exc) from exc
+        return GuardianStateOut(
+            session_id=session.session_id,
+            step=_step(session),
+            total=session.total,
+            question=session.question,
+            status=session.status,
+            verdict=_verdict_out(session.verdict),
+        )
+
+    @router.post(
+        "/guardian/sessions/{session_id}/answers",
+        response_model=GuardianAnswerOut,
+    )
+    def answer_guardian_endpoint(
+        session_id: str, payload: GuardianAnswerIn
+    ) -> GuardianAnswerOut:
+        try:
+            turn = guardian.answer(session_id, payload.answer)
+        except GuardianError as exc:
+            raise _guardian_api_error(exc) from exc
+        return GuardianAnswerOut(
+            reply=turn.reply,
+            step=_step(turn.session),
+            total=turn.session.total,
+            question=turn.question,
+            verdict=_verdict_out(turn.verdict),
+        )
+
+    @router.post(
+        "/guardian/sessions/{session_id}/abandon",
+        response_model=AbandonOut,
+    )
+    def abandon_guardian_endpoint(session_id: str) -> AbandonOut:
+        try:
+            guardian.abandon(session_id)
+        except GuardianSessionNotFound as exc:
+            raise _guardian_api_error(exc) from exc
+        return AbandonOut()
+
     return router
 
 
 def _detail(exc: BaseException) -> str:
     return str(exc.args[0]) if exc.args else str(exc)
+
+
+def _guardian_api_error(exc: GuardianError) -> ApiError:
+    if isinstance(exc, GuardianSessionNotFound):
+        return ApiError(404, "guardian_session_not_found", _detail(exc))
+    if isinstance(exc, GuardianSessionClosed):
+        return ApiError(409, "guardian_session_closed", _detail(exc))
+    if isinstance(exc, GuardianAnswerError):
+        return ApiError(422, "invalid_answer", _detail(exc))
+    return ApiError(400, "guardian_error", _detail(exc))
+
+
+def _step(session: GuardianSession) -> int:
+    return min(session.step + 1, session.total)
+
+
+def _guardian_session_out(session: GuardianSession) -> GuardianSessionOut:
+    return GuardianSessionOut(
+        session_id=session.session_id,
+        step=_step(session),
+        total=session.total,
+        question=session.question or "",
+    )
+
+
+def _verdict_out(verdict: GuardianVerdict | None) -> GuardianVerdictOut | None:
+    if verdict is None:
+        return None
+    return GuardianVerdictOut(
+        label=verdict.label.value,
+        confidence=verdict.confidence,
+        reasoning=verdict.reasoning,
+        signals=[
+            GuardianSignalOut(name=signal.name, weight=signal.weight, note=signal.note)
+            for signal in verdict.signals
+        ],
+    )
 
 
 def _museum_out(museum: Museum) -> MuseumOut:

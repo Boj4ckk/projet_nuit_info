@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 from collections.abc import Iterable
 
+from app.domain.gardien import GuardianSession
 from app.domain.museum import Invention, Museum, Period, Room
 from app.domain.registre import RegistrySummary
 
@@ -251,3 +252,47 @@ def render_error(status: int, message: str, request_id: str) -> str:
 def render_not_found(path: str, request_id: str) -> str:
     """Render a browser-friendly 404 page."""
     return render_error(404, f"La page {path} n'existe pas dans les archives.", request_id)
+
+
+def render_verification(
+    session: GuardianSession,
+    request_id: str,
+    reply: str | None = None,
+) -> str:
+    """Render the guardian interrogation as a minimal accessible form."""
+    parts: list[str] = []
+    if reply:
+        parts.append(f'<p class="tagline">{html.escape(reply)}</p>')
+    if session.status == "active":
+        parts.append(
+            f'<p><span class="badge">Question {session.step + 1}/{session.total}</span></p>'
+        )
+        parts.append(f'<p>{html.escape(session.question or "")}</p>')
+        parts.append(
+            f'<form method="post" action="/verification/{html.escape(session.session_id)}">'
+            '<textarea name="r" maxlength="2000" required rows="4" '
+            'style="width:100%;padding:1rem;border-radius:12px;'
+            'border:1px solid var(--line);background:#05080d;color:var(--ink)"></textarea>'
+            '<p><button type="submit">Répondre au gardien</button></p>'
+            "</form>"
+        )
+    elif session.status == "completed" and session.verdict is not None:
+        verdict = session.verdict
+        parts.append(f"<h2>Verdict : {html.escape(VERDICT_LABELS[verdict.label.value])}</h2>")
+        parts.append(f"<p>Confiance : {int(verdict.confidence * 100)} %</p>")
+        parts.append(f"<p>{html.escape(verdict.reasoning)}</p>")
+        rows = "".join(
+            f"<tr><td>{html.escape(signal.name)}</td>"
+            f"<td>{signal.weight:+.2f}</td>"
+            f"<td>{html.escape(signal.note)}</td></tr>"
+            for signal in verdict.signals
+        )
+        parts.append(
+            "<table><thead><tr><th>Signal</th><th>Poids</th><th>Note</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>"
+        )
+        parts.append('<p><a href="/registre">Voir le registre des visiteurs</a></p>')
+    else:
+        parts.append("<p>Cet interrogatoire a été abandonné. Le registre reste ouvert.</p>")
+        parts.append('<p><a href="/verification">Recommencer</a></p>')
+    return _shell("Poste de vérification", "".join(parts), request_id)
