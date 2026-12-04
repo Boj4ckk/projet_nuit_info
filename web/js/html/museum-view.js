@@ -1,5 +1,6 @@
 import { el, accentStyle, glyphMark } from './dom.js';
 import { hrefFor } from '../router.js';
+import { plural } from '../format.js';
 
 /** @param {{id: string, label: string, range: string, summary: string}} period */
 const periodItem = (period) => el('li', { class: 'period' }, [
@@ -14,7 +15,7 @@ const roomCard = (room) => el('li', {}, el('a', { class: 'room-card', href: href
   el('h3', {}, room.name),
   el('p', { class: 'tagline' }, room.tagline),
   el('p', {}, room.summary),
-  el('span', { class: 'count' }, `${room.inventionCount} réussite${room.inventionCount > 1 ? 's' : ''}`),
+  el('span', { class: 'count' }, `${room.inventionCount} ${plural(room.inventionCount, 'réussite')}`),
 ]));
 
 /**
