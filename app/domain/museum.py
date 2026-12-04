@@ -102,6 +102,11 @@ class Museum:
         object.__setattr__(self, "inventions_by_slug", inventions_by_slug)
 
     def _validate(self) -> None:
+        self._validate_header()
+        period_ids = self._validate_periods()
+        self._validate_rooms(period_ids)
+
+    def _validate_header(self) -> None:
         if not self.title.strip():
             raise MuseumDataError("museum title is empty")
         if len(self.pitch) != PITCH_LINES:
@@ -116,6 +121,7 @@ class Museum:
         if len(self.rooms) != ROOM_COUNT:
             raise MuseumDataError(f"museum must define exactly {ROOM_COUNT} rooms")
 
+    def _validate_periods(self) -> set[str]:
         period_ids: set[str] = set()
         for period in self.periods:
             if period.id in period_ids:
@@ -129,7 +135,9 @@ class Museum:
                 raise MuseumDataError(f"period {period.id} starts after it ends")
             if period.start_year != start_year or period.end_year != end_year:
                 raise MuseumDataError(f"period {period.id} range metadata is inconsistent")
+        return period_ids
 
+    def _validate_rooms(self, period_ids: set[str]) -> None:
         room_slugs: set[str] = set()
         invention_slugs: set[str] = set()
         for room in self.rooms:
@@ -143,23 +151,7 @@ class Museum:
             if not 0 <= room.ansi <= 255:
                 raise MuseumDataError(f"room {room.slug} has an invalid ANSI code: {room.ansi}")
             for invention in room.inventions:
-                if invention.slug in invention_slugs:
-                    raise MuseumDataError(f"duplicate invention slug: {invention.slug}")
-                invention_slugs.add(invention.slug)
-                if invention.period not in period_ids:
-                    raise MuseumDataError(
-                        f"invention {invention.slug} references unknown period {invention.period}"
-                    )
-                period = next(item for item in self.periods if item.id == invention.period)
-                if not period.start_year <= invention.year <= period.end_year:
-                    raise MuseumDataError(
-                        f"invention {invention.slug} year {invention.year} "
-                        f"is outside period {period.id}"
-                    )
-                if invention.room_slug != room.slug:
-                    raise MuseumDataError(
-                        f"invention {invention.slug} has an inconsistent room slug"
-                    )
+                _validate_invention(invention, room.slug, period_ids, self.periods, invention_slugs)
 
     def get_room(self, slug: str) -> Room:
         """Return a room by slug or raise RoomNotFound."""
@@ -241,6 +233,30 @@ class Museum:
 def _fold(text: str) -> str:
     normalized = unicodedata.normalize("NFKD", text.casefold())
     return "".join(char for char in normalized if not unicodedata.combining(char))
+
+
+def _validate_invention(
+    invention: Invention,
+    room_slug: str,
+    period_ids: set[str],
+    periods: tuple[Period, ...],
+    invention_slugs: set[str],
+) -> None:
+    if invention.slug in invention_slugs:
+        raise MuseumDataError(f"duplicate invention slug: {invention.slug}")
+    invention_slugs.add(invention.slug)
+    if invention.period not in period_ids:
+        raise MuseumDataError(
+            f"invention {invention.slug} references unknown period {invention.period}"
+        )
+    period = next(item for item in periods if item.id == invention.period)
+    if not period.start_year <= invention.year <= period.end_year:
+        raise MuseumDataError(
+            f"invention {invention.slug} year {invention.year} "
+            f"is outside period {period.id}"
+        )
+    if invention.room_slug != room_slug:
+        raise MuseumDataError(f"invention {invention.slug} has an inconsistent room slug")
 
 
 _MUSEUM: Museum | None = None
