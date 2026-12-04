@@ -101,6 +101,23 @@ def build_terminal_router(services: Services) -> APIRouter:
             html_fallback.render_verification(session, _request_id(request))
         )
 
+    @router.get("/verification/{session_id}")
+    def verification_status(session_id: str, request: Request) -> Response:
+        try:
+            session = services.guardian_service.get(session_id)
+        except GuardianError as exc:
+            raise _guardian_http_error(exc) from exc
+        if is_terminal_client(request):
+            return _text(
+                render_verification(
+                    services,
+                    session,
+                    _base_url(request),
+                    _request_id(request),
+                )
+            )
+        return HTMLResponse(html_fallback.render_verification(session, _request_id(request)))
+
     @router.post("/verification/{session_id}")
     async def verification_answer(session_id: str, request: Request) -> Response:
         body = (await request.body()).decode("utf-8", errors="replace")
@@ -162,7 +179,7 @@ def render_rooms(services: Services, request_id: str) -> str:
     )
     lines.extend(wrap(f"Périodes : {periods}", TERMINAL_WIDTH))
     lines.append("")
-    lines.append("Une pièce : /invention/<slug> · Registre : /registre")
+    lines.append("Une pièce : /invention/{slug} · Registre : /registre")
     lines.append(f"request-id : {request_id}")
     return _join(lines)
 
@@ -275,6 +292,11 @@ def render_verification(
     if reply:
         lines.extend(_indent(wrap(_safe(reply), 76), "  "))
         lines.append("")
+    elif session.step == 0:
+        lines.extend(
+            _indent(wrap("Encore un qui veut signer le registre. Asseyez-vous.", 76), "  ")
+        )
+        lines.append("")
     if session.status == "active":
         number = min(session.step + 1, session.total)
         lines.extend(
@@ -284,11 +306,8 @@ def render_verification(
             )
         )
         lines.append("")
-        command = (
-            f'curl -sL -d "r=VOTRE RÉPONSE" '
-            f"{base_url}/verification/{session.session_id}"
-        )
-        lines.extend(_indent(wrap(command, 76), "  > "))
+        lines.append('  > curl -sL -d "r=VOTRE RÉPONSE" \\')
+        lines.append(truncate(f"    {base_url}/verification/{session.session_id}", 76))
     elif session.verdict is not None:
         verdict = session.verdict
         lines.extend(
