@@ -1,0 +1,118 @@
+/* System font stacks only: no font download (asset policy, FRONTEND.md §4). */
+:root {
+  --ink: #0e1014;
+  --panel: #161920;
+  --panel-2: #1d212a;
+  --rule: #2b303b;
+  --text: #ece6da;
+  --muted: #a8a196;
+  --gold: #e0bf74;
+  --focus: #ffd98a;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --radius: 10px;
+  --wrap: 72rem;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse 80rem 40rem at 50% -10%, #232838 0%, transparent 70%),
+    var(--ink);
+  color: var(--text);
+  font: 1.0625rem/1.6 var(--sans);
+  min-height: 100vh;
+}
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; margin: 0 0 .5em; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.01em; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.2rem; }
+p { margin: 0 0 1em; }
+
+a { color: var(--gold); text-underline-offset: .2em; }
+a:hover { color: var(--focus); }
+
+/* Focus is never removed: keyboard reachability is a requirement of the brief. */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+main:focus { outline: none; }
+
+.skip { position: absolute; left: -999px; top: .5rem; background: var(--gold); color: var(--ink); padding: .5rem 1rem; z-index: 10; }
+.skip:focus { left: .5rem; }
+
+/* Header */
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  max-width: var(--wrap); margin: 0 auto; padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.brand { font-family: var(--serif); font-size: 1.25rem; color: var(--text); text-decoration: none; letter-spacing: .04em; }
+.site-header ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; align-items: center; }
+.site-header a:not(.brand) { color: var(--muted); text-decoration: none; }
+.site-header a:not(.brand):hover, .site-header a[aria-current="page"] { color: var(--text); }
+.site-header a.cta { color: var(--gold); border: 1px solid currentColor; padding: .3rem .8rem; border-radius: 999px; }
+
+main { max-width: var(--wrap); margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+#notice:not(:empty) { max-width: var(--wrap); margin: 1rem auto 0; padding: .75rem 1rem; border: 1px solid var(--gold); border-radius: var(--radius); background: var(--panel); }
+
+.muted { color: var(--muted); }
+
+.button {
+  display: inline-block; font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--gold); color: var(--ink); border: 0; border-radius: 999px;
+  padding: .65rem 1.4rem; text-decoration: none;
+}
+.button:hover { background: var(--focus); color: var(--ink); }
+.button[disabled] { opacity: .6; cursor: default; }
+.button.ghost { background: transparent; color: var(--text); border: 1px solid var(--rule); }
+.button.ghost:hover { border-color: var(--muted); }
+
+/* Museum entrance */
+.hero { padding: 3rem 0 3.5rem; max-width: 46rem; }
+.hero p { font-size: 1.2rem; color: var(--muted); }
+.hero p:first-of-type { color: var(--text); font-family: var(--serif); font-size: 1.45rem; }
+.hero .button { margin-top: .5rem; }
+
+section + section { margin-top: 3.5rem; }
+
+.periods {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+}
+/* 4 → 2 → 1 columns: never an orphan period on its own row, the chronology must read evenly. */
+@media (max-width: 60rem) { .periods { grid-template-columns: repeat(2, 1fr); row-gap: 1.5rem; } }
+@media (max-width: 34rem) { .periods { grid-template-columns: 1fr; } }
+/* Rule drawn per period so the timeline line survives any wrapping. */
+.period { position: relative; padding: 1.5rem 1.25rem 0 0; border-top: 2px solid var(--rule); }
+.period::before {
+  content: ""; position: absolute; top: -7px; left: 0;
+  width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px var(--ink);
+}
+.period p { color: var(--muted); font-size: .95rem; }
+.period-range { font-variant-numeric: tabular-nums; color: var(--gold); font-size: .9rem; letter-spacing: .08em; }
+
+/* 8 rooms: 4 → 2 → 1 columns divide evenly, auto-fill would leave a 3+3+2 orphan row. */
+.rooms { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+@media (max-width: 64rem) { .rooms { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 34rem) { .rooms { grid-template-columns: 1fr; } }
+.room-card {
+  display: flex; flex-direction: column; height: 100%;
+  padding: 1.4rem 1.4rem 1.2rem; border-radius: var(--radius);
+  background: var(--panel); border: 1px solid var(--rule); border-top: 3px solid var(--accent);
+  color: var(--text); text-decoration: none;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.room-card:hover { transform: translateY(-2px); background: var(--panel-2); border-color: var(--accent); color: var(--text); }
+.room-card p { color: var(--muted); font-size: .95rem; }
+.room-card .tagline { color: var(--text); font-style: italic; margin-bottom: .5em; }
+.room-card .count { margin-top: auto; font-size: .85rem; color: var(--muted); letter-spacing: .04em; }
+.glyph { color: var(--accent); font-size: 1.6rem; line-height: 1; margin-bottom: .75rem; }
+
+.state { padding: 4rem 0; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
