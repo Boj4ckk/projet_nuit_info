@@ -254,10 +254,9 @@ def _page(
                 f'<td><a href="/admin/erreurs?fingerprint={fingerprint}">{fingerprint}</a></td>'
                 "</tr>"
             )
-        body.append(TABLE_CLOSE)
+        body.extend((TABLE_CLOSE, PANEL_CLOSE))
     else:
-        body.append('<p class="muted">Aucune erreur enregistrée.</p>')
-    body.append(PANEL_CLOSE)
+        body.extend(('<p class="muted">Aucune erreur enregistrée.</p>', PANEL_CLOSE))
     body.append(
         '<div class="panel"><h2>Déclencher une erreur de démonstration</h2>'
         '<p class="muted">Chaque lien produit un vrai signal dans error_log.</p>'
