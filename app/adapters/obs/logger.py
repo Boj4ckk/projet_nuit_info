@@ -105,8 +105,8 @@ class Observability:
                 connection.commit()
             finally:
                 connection.close()
-        except (sqlite3.Error, OSError, TypeError, ValueError) as failure:
-            _stderr.error("observability write failed: %s", failure)
+        except (sqlite3.Error, OSError, TypeError, ValueError):
+            _stderr.exception("observability write failed")
 
     def warning(self, **kwargs: object) -> None:
         """Log a WARNING entry."""
@@ -134,8 +134,8 @@ class Observability:
                 return cursor.rowcount
             finally:
                 connection.close()
-        except (sqlite3.Error, OSError) as failure:
-            _stderr.error("observability purge failed: %s", failure)
+        except (sqlite3.Error, OSError):
+            _stderr.exception("observability purge failed")
             return 0
 
     def query_groups(
@@ -320,8 +320,8 @@ class Observability:
                 return list(connection.execute(sql, params).fetchall())
             finally:
                 connection.close()
-        except (sqlite3.Error, OSError) as failure:
-            _stderr.error("observability query failed: %s", failure)
+        except (sqlite3.Error, OSError):
+            _stderr.exception("observability query failed")
             return []
 
 
