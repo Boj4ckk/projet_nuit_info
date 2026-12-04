@@ -63,7 +63,6 @@ def build_terminal_router(services: Services) -> APIRouter:
         if is_terminal_client(request):
             return _text(
                 render_invention(
-                    services,
                     invention,
                     room,
                     period,
@@ -91,7 +90,6 @@ def build_terminal_router(services: Services) -> APIRouter:
         if is_terminal_client(request):
             return _text(
                 render_verification(
-                    services,
                     session,
                     _base_url(request),
                     _request_id(request),
@@ -110,7 +108,6 @@ def build_terminal_router(services: Services) -> APIRouter:
         if is_terminal_client(request):
             return _text(
                 render_verification(
-                    services,
                     session,
                     _base_url(request),
                     _request_id(request),
@@ -132,7 +129,6 @@ def build_terminal_router(services: Services) -> APIRouter:
         if is_terminal_client(request):
             return _text(
                 render_verification(
-                    services,
                     turn.session,
                     _base_url(request),
                     _request_id(request),
@@ -185,7 +181,6 @@ def render_rooms(services: Services, request_id: str) -> str:
 
 
 def render_invention(
-    services: Services,
     invention: Invention,
     room: Room,
     period: Period,
@@ -274,7 +269,6 @@ def render_registry(
 
 
 def render_verification(
-    services: Services,
     session: GuardianSession,
     base_url: str,
     request_id: str,
