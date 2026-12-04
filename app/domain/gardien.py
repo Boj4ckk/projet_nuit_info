@@ -391,7 +391,7 @@ def record_answer(session: GuardianSession, answer: str, now: str) -> GuardianSe
         raise GuardianAnswerError("answer must not be empty")
     if len(cleaned) > ANSWER_MAX_LENGTH:
         raise GuardianAnswerError(f"answer must be at most {ANSWER_MAX_LENGTH} characters")
-    updated = replace(
+    updated: GuardianSession = replace(
         session,
         step=session.step + 1,
         answers=(*session.answers, cleaned),
@@ -407,7 +407,8 @@ def abandon_session(session: GuardianSession, now: str) -> GuardianSession:
     """Close an active interrogation without a verdict."""
     if session.status != "active":
         return session
-    return replace(session, status="abandoned", updated_at=now)
+    abandoned: GuardianSession = replace(session, status="abandoned", updated_at=now)
+    return abandoned
 
 
 def submit_answer(

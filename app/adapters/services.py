@@ -131,7 +131,7 @@ class GuardianService:
         timestamp = now or utc_now()
         session = self.get(session_id)
         current_question = session.question or ""
-        updated = record_answer(session, answer, timestamp)
+        updated: GuardianSession = record_answer(session, answer, timestamp)
         final = updated.status == "completed"
         result = None
         if self.llm is not None:
