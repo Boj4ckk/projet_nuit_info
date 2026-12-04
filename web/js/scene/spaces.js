@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildShell, DOOR } from './architecture.js';
 import { GALLERY, galleryLength, bayStartZ, layoutGallery, hashString } from './layout.js';
-import { plaque } from './textures.js';
+import { card, portal } from './textures.js';
 
 const FRAME = { w: 1.7, h: 1.15, border: 0.08, depth: 0.06 };
 const PEDESTAL = { w: 0.8, h: 0.9 };
@@ -28,6 +28,17 @@ function instanced(geometry, material, placements) {
     mesh.setMatrixAt(i, m);
   });
   return mesh;
+}
+
+/**
+ * Canvas-textured material that can glow from its own image when aimed at.
+ * @param {{own: Function}} t
+ * @param {Object} spec card() spec
+ * @param {number} [glow] resting emissive intensity
+ */
+function cardMaterial(t, spec, glow = 0) {
+  const map = t.own(card(spec));
+  return t.own(new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: glow, roughness: 0.85 }));
 }
 
 /** Collects disposables so every space releases exactly what it created. */
@@ -94,9 +105,11 @@ export function gallerySpace(room, periods, mats, links) {
   const canvasGeo = t.own(new THREE.PlaneGeometry(FRAME.w, FRAME.h));
   const plaqueGeo = t.own(new THREE.PlaneGeometry(0.5, 0.25));
   const interactables = items.map((it) => {
-    const material = t.own(new THREE.MeshStandardMaterial({ map: t.own(plaque(it.year, it.name, room.accent)), roughness: 0.9, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0 }));
-    material.emissiveMap = material.map;
     const isFrame = it.kind !== 'center';
+    const kicker = String(it.year);
+    const material = isFrame
+      ? cardMaterial(t, { kicker, title: it.name, accent: room.accent, tone: 'dark', seed: hashString(it.slug), width: 768, height: 520 })
+      : cardMaterial(t, { kicker, title: it.name, accent: room.accent, tone: 'light' });
     const mesh = new THREE.Mesh(isFrame ? canvasGeo : plaqueGeo, material);
     mesh.position.set(it.x, isFrame ? it.y : PEDESTAL.h * 0.62, isFrame ? it.z : it.z + PEDESTAL.w / 2 + 0.005);
     if (isFrame) mesh.position.x += Math.sign(-it.x) * (FRAME.depth / 2 + 0.005);
@@ -128,7 +141,8 @@ export function gallerySpace(room, periods, mats, links) {
  * @param {{kind: string, slug?: string, label: string}} data
  */
 function doorPortal(t, at, data) {
-  const mat = t.own(new THREE.MeshStandardMaterial({ color: 0x0e1014, emissive: at.color, emissiveIntensity: 0.25, roughness: 1 }));
+  const map = t.own(portal(`#${at.color.getHexString()}`));
+  const mat = t.own(new THREE.MeshBasicMaterial({ map }));
   const mesh = new THREE.Mesh(t.own(new THREE.PlaneGeometry(DOOR.width, DOOR.height)), mat);
   mesh.position.set(at.x, DOOR.height / 2, at.z);
   mesh.rotation.y = at.rotationY;
@@ -157,16 +171,19 @@ export function hallSpace(museum, mats) {
   const unitBox = t.own(new THREE.BoxGeometry(1, 1, 1));
 
   const portals = museum.rooms.map((r, i) => doorPortal(t, { x: xs[i], z: back + 0.12, rotationY: 0, color: new THREE.Color(r.accent) }, { kind: 'room', slug: r.slug, label: `${r.glyph} ${r.name} — ${r.tagline}` }));
+  const signGeo = t.own(new THREE.PlaneGeometry(DOOR.width + 0.3, (DOOR.width + 0.3) / 2));
   // Accent as a lintel band and a floor strip: identity colours never carry text (contrast).
   const accents = museum.rooms.flatMap((r, i) => {
     const mat = t.own(new THREE.MeshStandardMaterial({ color: r.accent, emissive: r.accent, emissiveIntensity: 0.5 }));
     const band = new THREE.Mesh(unitBox, mat);
     band.scale.set(DOOR.width + 0.3, 0.1, 0.06);
     band.position.set(xs[i], DOOR.height + 0.3, back + 0.14);
+    const signMesh = new THREE.Mesh(signGeo, cardMaterial(t, { kicker: `${r.glyph}  ${r.tagline}`, title: r.name, accent: r.accent, tone: 'dark' }, 0.35));
+    signMesh.position.set(xs[i], DOOR.height + 1.15, back + 0.13);
     const strip = new THREE.Mesh(unitBox, mat);
     strip.scale.set(DOOR.width, 0.01, 1.6);
     strip.position.set(xs[i], 0.006, back + 1);
-    return [band, strip];
+    return [band, signMesh, strip];
   });
 
   const desk = new THREE.Group();
@@ -176,13 +193,13 @@ export function hallSpace(museum, mats) {
   const top = new THREE.Mesh(unitBox, mats.gilt);
   top.scale.set(3.4, 0.06, 1.05);
   top.position.y = 1.13;
-  const sign = new THREE.Mesh(t.own(new THREE.PlaneGeometry(1.6, 0.8)), t.own(new THREE.MeshStandardMaterial({ map: t.own(plaque(2046, 'Signer le registre', '#e0bf74')), emissive: 0xffffff, emissiveIntensity: 0.25 })));
-  sign.material.emissiveMap = sign.material.map;
+  const sign = new THREE.Mesh(t.own(new THREE.PlaneGeometry(1.6, 0.8)), cardMaterial(t, { kicker: 'Poste de vérification', title: 'Signer le registre', accent: '#e0bf74', tone: 'light' }, 0.2));
   sign.position.set(0, 1.9, -0.2);
   desk.add(counter, top, sign);
-  desk.position.set(9, 0, -7);
-  desk.rotation.y = -0.5;
-  sign.userData = { kind: 'guardian', label: 'Poste de vérification — signer le registre', rotationY: -0.5, distance: 2.6 };
+  // Inside the bounded gaze from the entrance: visible at once, yet off the path to the rooms.
+  desk.position.set(7, 0, -8);
+  desk.rotation.y = -0.35;
+  sign.userData = { kind: 'guardian', label: 'Poste de vérification — signer le registre', rotationY: -0.35, distance: 2.8 };
   counter.userData = sign.userData;
 
   const benches = instanced(unitBox, mats.wood, [-6, 0].flatMap((x) => [
