@@ -83,8 +83,10 @@ def test_rule_exact_width() -> None:
 def test_box_is_exactly_eighty_columns() -> None:
     lines = box("ARCHIVES", ["une ligne de contenu", ""], width=80)
     assert all(visible_width(line) == 80 for line in lines)
-    assert lines[0].startswith("╔") and lines[0].endswith("╗")
-    assert lines[-1].startswith("╚") and lines[-1].endswith("╝")
+    assert lines[0].startswith("╔")
+    assert lines[0].endswith("╗")
+    assert lines[-1].startswith("╚")
+    assert lines[-1].endswith("╝")
     assert any(line.startswith("╠") for line in lines)
     assert_fits(lines)
 

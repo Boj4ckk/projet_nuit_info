@@ -120,36 +120,39 @@ def test_duplicate_room_slug_rejected(museum: Museum) -> None:
 def test_duplicate_invention_slug_rejected(museum: Museum) -> None:
     room = museum.rooms[0]
     duplicated = (room.inventions[0], *room.inventions)
+    broken = replace(room, inventions=duplicated)
     with pytest.raises(MuseumDataError, match="duplicate invention slug"):
         Museum(
             title=museum.title,
             pitch=museum.pitch,
             periods=museum.periods,
-            rooms=(replace(room, inventions=duplicated), *museum.rooms[1:]),
+            rooms=(broken, *museum.rooms[1:]),
         )
 
 
 def test_unknown_period_rejected(museum: Museum) -> None:
     room = museum.rooms[0]
     broken = replace(room.inventions[0], period="inconnu")
+    bad_room = replace(room, inventions=(broken, *room.inventions[1:]))
     with pytest.raises(MuseumDataError, match="unknown period"):
         Museum(
             title=museum.title,
             pitch=museum.pitch,
             periods=museum.periods,
-            rooms=(replace(room, inventions=(broken, *room.inventions[1:])), *museum.rooms[1:]),
+            rooms=(bad_room, *museum.rooms[1:]),
         )
 
 
 def test_year_outside_period_rejected(museum: Museum) -> None:
     room = museum.rooms[0]
     broken = replace(room.inventions[0], year=2050)
+    bad_room = replace(room, inventions=(broken, *room.inventions[1:]))
     with pytest.raises(MuseumDataError, match="outside period"):
         Museum(
             title=museum.title,
             pitch=museum.pitch,
             periods=museum.periods,
-            rooms=(replace(room, inventions=(broken, *room.inventions[1:])), *museum.rooms[1:]),
+            rooms=(bad_room, *museum.rooms[1:]),
         )
 
 
@@ -172,19 +175,21 @@ def test_bad_pitch_rejected(museum: Museum) -> None:
 
 def test_bad_room_metadata_rejected(museum: Museum) -> None:
     room = museum.rooms[0]
+    bad_accent = replace(room, accent="vert")
     with pytest.raises(MuseumDataError, match="accent"):
         Museum(
             title=museum.title,
             pitch=museum.pitch,
             periods=museum.periods,
-            rooms=(replace(room, accent="vert"), *museum.rooms[1:]),
+            rooms=(bad_accent, *museum.rooms[1:]),
         )
+    bad_ansi = replace(room, ansi=999)
     with pytest.raises(MuseumDataError, match="ANSI"):
         Museum(
             title=museum.title,
             pitch=museum.pitch,
             periods=museum.periods,
-            rooms=(replace(room, ansi=999), *museum.rooms[1:]),
+            rooms=(bad_ansi, *museum.rooms[1:]),
         )
 
 
