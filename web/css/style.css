@@ -295,3 +295,27 @@ body.immersive > :not(.immersive-host) { visibility: hidden; }
 .help { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); margin: 0; padding: .4rem .9rem; border-radius: 999px; background: rgba(14,16,20,.6); color: #ece6da; font-size: .8rem; white-space: nowrap; pointer-events: none; }
 .perf { position: absolute; left: 1.25rem; top: 3.6rem; margin: 0; font: 600 .7rem ui-monospace, Menlo, Consolas, monospace; color: #7dd3a8; background: rgba(14,16,20,.7); padding: .25rem .5rem; border-radius: 4px; pointer-events: none; }
 @media (max-width: 44rem) { .help { white-space: normal; width: calc(100% - 2rem); text-align: center; } }
+
+/* Cartel: a museum label revealed over the scene, real DOM so it is selectable and read aloud. */
+.panel-slot { position: absolute; inset: auto 0 0 0; display: flex; justify-content: center; pointer-events: none; }
+.cartel {
+  position: relative; pointer-events: auto; width: min(40rem, calc(100% - 2rem)); max-height: 68vh; overflow-y: auto;
+  margin-bottom: 1rem; padding: 2rem 2.25rem 1.75rem; border-radius: 14px 14px 10px 10px;
+  background: #f7f3ec; color: #1d1a16; box-shadow: 0 -10px 40px rgba(0,0,0,.35);
+  transform: translateY(102%); transition: transform .55s cubic-bezier(.2,.8,.2,1);
+}
+.cartel.open { transform: none; }
+.cartel.wide { width: min(46rem, calc(100% - 2rem)); max-height: 80vh; background: var(--ink); color: var(--text); }
+.cartel h2 { font-size: 1.9rem; color: #1d1a16; }
+.cartel.wide h2 { color: var(--text); }
+.cartel h3 { font: 600 .8rem var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #6b6256; margin-top: 1.25rem; }
+.cartel p { line-height: 1.65; }
+.cartel .muted { color: #6b6256; }
+.cartel-year { font: 600 .9rem var(--sans); letter-spacing: .18em; color: #8a6a2b; margin: 0 0 .25rem; }
+.cartel-inventors { color: #6b6256; font-style: italic; }
+.cartel .vote { background: #efe8dc; border-color: #ddd3c3; }
+.cartel .vote-count { color: #5b5348; }
+.cartel-close { position: absolute; top: .75rem; right: .9rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); background: transparent; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.cartel.wide .cartel-close { border-color: var(--rule); }
+.cartel .guardian { max-width: none; }
+@media (prefers-reduced-motion: reduce) { .cartel { transition: none; } }

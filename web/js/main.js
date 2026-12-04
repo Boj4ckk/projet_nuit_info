@@ -7,6 +7,7 @@ import { renderRoom } from './html/room-view.js';
 import { renderInvention } from './html/invention-view.js';
 import { renderRegistry } from './html/registry-view.js';
 import { renderGuardian } from './ui/guardian.js';
+import { cartel, panel } from './ui/cartel.js';
 import { getRoom, getInvention, getRegistry, vote, startGuardian, answerGuardian, abandonGuardian } from './api.js';
 
 /** @param {string} slug */
@@ -93,8 +94,23 @@ async function render() {
 /** @type {{go: Function, dispose: Function}|null} */
 let immersive = null;
 
-/** Panels opened from the 3D scene; filled in by the cartel and guardian steps. */
-const openPanel = () => null;
+/**
+ * Panels opened from the 3D scene: the cartel of a piece, or the guardian's interrogation.
+ * @param {'piece'|'guardian'} kind
+ * @param {{slug?: string}} data
+ * @param {() => void} close
+ * @returns {HTMLElement|null}
+ */
+function openPanel(kind, data, close) {
+  if (kind === 'piece') return cartel(getInvention(data.slug), { alreadyVoted: hasVoted, onVote: castVote }, close);
+  if (kind !== 'guardian') return null;
+  const guardian = renderGuardian({ start: startGuardian, answer: answerGuardian, abandon: abandonGuardian });
+  const node = panel('guardian-title', close, [guardian.node]);
+  node.classList.add('wide');
+  // Closing the panel abandons an open session: the visitor can leave at any time (DelwrApp).
+  node.onClose = guardian.dispose;
+  return node;
+}
 
 function leaveImmersive() {
   setSceneEnabled(false);

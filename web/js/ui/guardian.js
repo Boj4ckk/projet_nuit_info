@@ -222,7 +222,7 @@ async function begin(ctx) {
  */
 export function renderGuardian(api) {
   const stage = el('div', { class: 'guardian-stage' });
-  const node = el('div', { class: 'guardian' }, [el('header', { class: 'page-head' }, el('h1', {}, 'Poste de vérification')), stage]);
+  const node = el('div', { class: 'guardian' }, [el('header', { class: 'page-head' }, el('h1', { id: 'guardian-title' }, 'Poste de vérification')), stage]);
   const ctx = {
     api,
     // Open server-side session: quitting or leaving the page must abandon it.

@@ -31,7 +31,10 @@ export function startImmersive({ museum, getRoom, getInvention, openPanel, onLea
     scene.ui.panel.replaceChildren(node);
     panelClose = node.onClose ?? null;
     // Next frame, so the reveal transition plays from its off-screen start.
-    requestAnimationFrame(() => node.classList.add('open'));
+    requestAnimationFrame(() => {
+      node.classList.add('open');
+      node.querySelector('.cartel-close').focus({ preventScroll: true });
+    });
   };
 
   const scene = mountMuseum(host, {
