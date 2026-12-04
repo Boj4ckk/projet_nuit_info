@@ -117,3 +117,24 @@ def test_boom_triggers_code_http_and_llm_errors(client: TestClient) -> None:
     groups = client.app.state.services.obs.query_groups(component="llm")
     assert groups
     assert groups[0]["level"] == "WARNING"
+
+
+def test_admin_accepts_case_insensitive_basic_scheme(client: TestClient) -> None:
+    response = client.get(
+        "/admin/erreurs",
+        headers={"Authorization": AUTH["Authorization"].replace("Basic", "basic")},
+    )
+
+    assert response.status_code == 200
+
+
+def test_admin_rejects_malformed_authorization(client: TestClient) -> None:
+    encoded_without_separator = base64.b64encode(b"admin").decode("ascii")
+    for header in (
+        "Basic",
+        "Basic !!!",
+        "Bearer abc",
+        f"Basic {encoded_without_separator}",
+    ):
+        response = client.get("/admin/erreurs", headers={"Authorization": header})
+        assert response.status_code == 401
