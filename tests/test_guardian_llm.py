@@ -150,3 +150,91 @@ def test_fenced_json_is_extracted() -> None:
     assert result is not None
     assert result.reply == "Je note."
     assert result.reasoning == "ok"
+
+
+def test_empty_content_falls_back_and_logs() -> None:
+    client = FakeClient("")
+    llm, obs = _llm(client)
+
+    result = llm.complete(
+        question="Question ?",
+        answer="Une réponse.",
+        history=(),
+        step=1,
+        total=6,
+        final=False,
+    )
+
+    assert result is None
+    assert obs.calls[0]["operation"] == "llm:guardian_reply"
+    assert "empty LLM response" in str(obs.calls[0]["exc"])
+
+
+def test_json_array_falls_back() -> None:
+    client = FakeClient("[]")
+    llm, obs = _llm(client)
+
+    result = llm.complete(
+        question="Question ?",
+        answer="Une réponse.",
+        history=(),
+        step=1,
+        total=6,
+        final=False,
+    )
+
+    assert result is None
+    assert obs.calls[0]["operation"] == "llm:guardian_reply"
+
+
+def test_payload_without_reply_or_reasoning_falls_back() -> None:
+    client = FakeClient('{"confidence": 0.4, "label": "human"}')
+    llm, obs = _llm(client)
+
+    result = llm.complete(
+        question="Question ?",
+        answer="Une réponse.",
+        history=(),
+        step=6,
+        total=6,
+        final=True,
+    )
+
+    assert result is None
+    assert obs.calls[0]["operation"] == "llm:guardian_verdict"
+
+
+def test_invalid_confidence_and_label_are_ignored() -> None:
+    client = FakeClient('{"reply": "Je note.", "confidence": true, "label": "robot"}')
+    llm, _ = _llm(client)
+
+    result = llm.complete(
+        question="Question ?",
+        answer="Une réponse.",
+        history=(),
+        step=6,
+        total=6,
+        final=True,
+    )
+
+    assert result is not None
+    assert result.confidence is None
+    assert result.label is None
+
+
+def test_json_object_can_be_embedded_in_prose() -> None:
+    client = FakeClient('Voici ma réponse : {"reply": "Je note.", "reasoning": "ok"} fin')
+    llm, _ = _llm(client)
+
+    result = llm.complete(
+        question="Question ?",
+        answer="Une réponse.",
+        history=(),
+        step=1,
+        total=6,
+        final=False,
+    )
+
+    assert result is not None
+    assert result.reply == "Je note."
+    assert result.reasoning == "ok"
